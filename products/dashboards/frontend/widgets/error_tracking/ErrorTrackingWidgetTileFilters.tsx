@@ -11,7 +11,7 @@ import { ErrorTrackingAssigneeSelectButton } from 'products/error_tracking/front
 import {
     ErrorTrackingStatusSelect,
     type ErrorTrackingStatusSelectValue,
-} from 'products/error_tracking/frontend/components/IssueFilters/ErrorTrackingStatusSelect'
+} from 'products/error_tracking/frontend/components/IssueFilters/Status'
 
 import { WIDGET_DATE_RANGE_SELECT_OPTIONS, type WidgetDateFromValue } from '../../widget_types/configSchemas'
 import type { DashboardWidgetTileFiltersProps } from '../registry'

@@ -9,7 +9,7 @@ import {
     AssigneeLabelDisplay,
 } from 'products/error_tracking/frontend/components/Assignee/AssigneeDisplay'
 import { LabelIndicator, StatusIndicator } from 'products/error_tracking/frontend/components/Indicators'
-import type { ErrorTrackingStatusSelectValue } from 'products/error_tracking/frontend/components/IssueFilters/ErrorTrackingStatusSelect'
+import type { ErrorTrackingStatusSelectValue } from 'products/error_tracking/frontend/components/IssueFilters/Status'
 
 import {
     WIDGET_DATE_RANGE_SELECT_OPTIONS,
