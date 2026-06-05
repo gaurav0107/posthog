@@ -15,6 +15,10 @@ import { InstructionsBuilder } from '@/hono/instructions'
 import type { ResolvedState } from '@/hono/request-state-resolver'
 import { ToolCatalog } from '@/hono/tool-catalog'
 import { ToolExecutor } from '@/hono/tool-executor'
+import { RENDER_UI_RESOURCE_URI, URI_MAP } from '@/resources/ui-apps.generated'
+
+// A tool with a renderable (dispatchable) UI app — used to exercise the render_ui path.
+const uiAppTool = { name: 'survey-get', _meta: { ui: { resourceUri: URI_MAP['survey'] } } }
 
 function makeState(tools: { name: string }[], overrides: Partial<ResolvedState> = {}): ResolvedState {
     return {
@@ -167,6 +171,28 @@ describe('ToolExecutor', () => {
             const result = await executor.handleToolsList(state)
             expect(result.tools).toHaveLength(1)
             expect(result.tools[0]!.name).toBe('exec')
+        })
+
+        it('lists render_ui alongside exec when a UI-app tool is available in single-exec mode', async () => {
+            const state = makeState([uiAppTool], { useSingleExec: true })
+
+            const result = await executor.handleToolsList(state)
+            expect(result.tools.map((t) => t.name)).toEqual(['exec', 'render_ui'])
+        })
+    })
+
+    describe('render_ui', () => {
+        it('dispatches to the render-ui payload', async () => {
+            const state = makeState([uiAppTool], { useSingleExec: true })
+
+            const result = (await executor.handleToolCall(
+                { name: 'render_ui', arguments: { tool_name: 'survey-get', tool_input: { surveyId: 'abc' } } },
+                state
+            )) as any
+
+            expect(result._meta.ui.resourceUri).toBe(RENDER_UI_RESOURCE_URI)
+            expect(result.structuredContent.tool_name).toBe('survey-get')
+            expect(result.structuredContent.app_key).toBe('survey')
         })
     })
 })

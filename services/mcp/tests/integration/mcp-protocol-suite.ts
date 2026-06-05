@@ -48,9 +48,10 @@ function buildStreamableClient(
     return { client, transport }
 }
 
-function buildExecModeClient(
-    harness: ProtocolTestHarness
-): { client: Client; transport: StreamableHTTPClientTransport } {
+function buildExecModeClient(harness: ProtocolTestHarness): {
+    client: Client
+    transport: StreamableHTTPClientTransport
+} {
     const transport = new StreamableHTTPClientTransport(new URL('/mcp', harness.baseUrl), {
         fetch: harness.fetch,
         requestInit: {
@@ -1591,10 +1592,9 @@ export function defineExecModeTests(
             await safeClose(client)
         })
 
-        it('lists only the exec tool when in cli mode', async () => {
+        it('lists the exec and render_ui umbrella tools in cli mode', async () => {
             const { tools } = await client.listTools()
-            expect(tools).toHaveLength(1)
-            expect(tools[0]!.name).toBe('exec')
+            expect(tools.map((t) => t.name).sort()).toEqual(['exec', 'render_ui'])
         })
 
         it('exec "tools" lists available inner tools', async () => {

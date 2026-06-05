@@ -131,19 +131,18 @@ describe('Resolved mode is preserved across pooled-transport vendor flips', () =
         expect(sessionId).toBeTruthy()
 
         // Client caches the tools payload at init. cli mode collapses the wire
-        // roster to a single `exec`.
+        // roster to the `exec` + `render_ui` umbrella tools.
         const cachedTools = await clientA.listTools()
-        expect(cachedTools.tools).toHaveLength(1)
-        expect(cachedTools.tools[0]!.name).toBe('exec')
+        expect(cachedTools.tools.map((t) => t.name).sort()).toEqual(['exec', 'render_ui'])
 
         // headers_2 — pool member with a non-coding-agent vendor. If the
         // resolver re-derived mode from the live request, `vendorClient='ClaudeAI'`
         // + cached `clientName='Anthropic/ClaudeAI'` both miss the coding-agent
         // fragments -> resolves to tools mode -> a `tools/list` would expose the
         // full multi-tool roster. With the initial vendor hint cached, the request
-        // stays in cli mode and the roster still collapses to a single `exec`.
+        // stays in cli mode and the roster still collapses to the umbrella tools.
         const pooledRoster = await listToolsOnSession(sessionId!, 'ClaudeAI')
-        expect(pooledRoster.map((t) => t.name)).toEqual(['exec'])
+        expect(pooledRoster.map((t) => t.name).sort()).toEqual(['exec', 'render_ui'])
 
         await clientA.close()
     })

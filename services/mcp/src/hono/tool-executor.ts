@@ -12,6 +12,7 @@ import {
 } from '@/lib/errors'
 import { AnalyticsEvent } from '@/lib/posthog/analytics'
 import { createExecTool, type ExecInnerCallTracker } from '@/tools/exec'
+import { createRenderUiTool } from '@/tools/render-ui'
 import type { Context, ZodObjectAny } from '@/tools/types'
 
 import { trackToolCall } from './analytics'
@@ -43,7 +44,10 @@ export class ToolExecutor {
 
     async handleToolsList(state: ResolvedState): Promise<ListToolsResult> {
         if (state.useSingleExec) {
-            return { tools: [this.instructionsBuilder.buildExecToolEntry(state)] }
+            const renderUiEntry = this.instructionsBuilder.buildRenderUiToolEntry(state)
+            return {
+                tools: [this.instructionsBuilder.buildExecToolEntry(state), ...(renderUiEntry ? [renderUiEntry] : [])],
+            }
         }
 
         const nameSet = new Set(state.allTools.map((t) => t.name))
@@ -67,6 +71,10 @@ export class ToolExecutor {
 
         if (toolName === 'exec') {
             return this.callExecTool(params, state)
+        }
+
+        if (toolName === 'render_ui') {
+            return this.callRenderUiTool(params, state)
         }
 
         if (!state.allTools.some((t) => t.name === toolName)) {
@@ -237,6 +245,47 @@ export class ToolExecutor {
             schema: execTool.schema,
             handler: (ctx, args) => execTool.handler(ctx, args as { command: string }),
             _meta: execTool._meta,
+        }
+    }
+
+    private async callRenderUiTool(
+        params: Record<string, unknown> | undefined,
+        state: ResolvedState
+    ): Promise<unknown> {
+        const trackInnerCall: ExecInnerCallTracker = (toolName, properties) => {
+            const status = properties.success ? 'success' : 'error'
+            toolCallsTotal.inc({ tool: toolName, status })
+        }
+        const renderUiTool = createRenderUiTool(state.allTools, state.context, { trackInnerCall })
+        if (!renderUiTool) {
+            return {
+                content: [{ type: 'text', text: 'render_ui is not available — no tool has a UI app' }],
+                isError: true,
+            }
+        }
+
+        const toolArgs = (params?.arguments ?? {}) as Record<string, unknown>
+        const validation = renderUiTool.schema.safeParse(toolArgs)
+        if (!validation.success) {
+            toolCallsTotal.inc({ tool: 'render_ui', status: 'validation_error' })
+            return { content: [{ type: 'text', text: `Invalid input: ${validation.error.message}` }], isError: true }
+        }
+
+        const startMs = Date.now()
+        try {
+            const handlerResult = await renderUiTool.handler(state.context, validation.data)
+            void trackToolCall('render_ui', Date.now() - startMs, false, state)
+            // The handler always returns an exec-built payload (UI resourceUri + structuredContent).
+            if (isToolCallPayload(handlerResult)) {
+                return handlerResult
+            }
+            return handlerResult
+        } catch (error: unknown) {
+            toolCallsTotal.inc({ tool: 'render_ui', status: 'error' })
+            classifyToolError(error, 'render_ui')
+            void trackToolCall('render_ui', Date.now() - startMs, true, state)
+            const sessionUuid = await state.reqCtx.getSessionUuid(state.requestContext.sessionId)
+            return handleToolError(error, 'render_ui', state.distinctId, sessionUuid)
         }
     }
 }

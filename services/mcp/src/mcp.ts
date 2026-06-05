@@ -41,6 +41,7 @@ import { registerResources } from '@/resources'
 import { registerUiAppResources } from '@/resources/ui-apps'
 import EXECUTE_SQL_PROMPT from '@/templates/execute-sql-prompt.md'
 import { createExecInnerToolCallResolver, createExecTool, type ExecInnerCallTracker } from '@/tools/exec'
+import { createRenderUiTool } from '@/tools/render-ui'
 import { getScopeGatedTools, getToolDefinition } from '@/tools/toolDefinitions'
 import { type CloudRegion, type Context, type State, type Tool } from '@/tools/types'
 
@@ -767,6 +768,15 @@ export class MCP extends McpAgent<Env> {
             )
             const typedExecTool = execTool as Tool<z.ZodObject>
             this.registerTool(typedExecTool, async (params) => typedExecTool.handler(context, params))
+
+            // Sibling umbrella tool: lets the agent deliberately render a UI app for a
+            // tool result. Registered for all single-exec clients; `null` when no tool
+            // in the catalog has a renderable UI app.
+            const renderUiTool = createRenderUiTool(allTools, context, { trackInnerCall })
+            if (renderUiTool) {
+                const typedRenderUiTool = renderUiTool as Tool<z.ZodObject>
+                this.registerTool(typedRenderUiTool, async (params) => typedRenderUiTool.handler(context, params))
+            }
         } else {
             for (const tool of allTools) {
                 const typedTool = tool as Tool<z.ZodObject>

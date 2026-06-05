@@ -6,6 +6,12 @@ import { type InstructionsContext, InstructionsFormatter } from '@/lib/instructi
 import type { RequestProperties } from '@/lib/request-properties'
 import { formatPrompt } from '@/lib/utils'
 import EXECUTE_SQL_PROMPT from '@/templates/execute-sql-prompt.md'
+import {
+    getRenderableToolNames,
+    RENDER_UI_TOOL_DESCRIPTION,
+    RENDER_UI_TOOL_NAME,
+    RENDER_UI_TOOL_TITLE,
+} from '@/tools/render-ui'
 import { getToolDefinition } from '@/tools/toolDefinitions'
 
 import type { ResolvedState } from './request-state-resolver'
@@ -80,6 +86,35 @@ export class InstructionsBuilder {
             title: 'Execute PostHog command',
             description: this.formatter.buildExecToolDescription(),
             inputSchema: { type: 'object', properties: ExecSchema, required: ['command'] },
+        }
+    }
+
+    buildRenderUiToolEntry(state: ResolvedState): McpTool | null {
+        const toolNames = getRenderableToolNames(state.allTools)
+        if (toolNames.length === 0) {
+            return null
+        }
+        return {
+            name: RENDER_UI_TOOL_NAME,
+            title: RENDER_UI_TOOL_TITLE,
+            description: RENDER_UI_TOOL_DESCRIPTION,
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    tool_name: {
+                        type: 'string',
+                        enum: toolNames,
+                        description: 'A tool that has a UI app — its visualization will be rendered for the user.',
+                    },
+                    tool_input: {
+                        type: 'object',
+                        additionalProperties: true,
+                        description:
+                            'The generated input for that tool. The UI app uses it to fetch and render the visualization.',
+                    },
+                },
+                required: ['tool_name'],
+            },
         }
     }
 
