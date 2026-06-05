@@ -8,10 +8,10 @@ import { LemonModal } from 'lib/lemon-ui/LemonModal'
 import { LemonSelect } from 'lib/lemon-ui/LemonSelect'
 
 import { getDashboardWidgetGroupLabel } from '../../widget_types/catalog'
+import { WIDGET_LIST_ORDER_DIRECTION_OPTIONS } from '../constants'
 import { EditWidgetModalFiltersSubsection } from '../EditWidgetModalFiltersSection'
 import { EditWidgetModalTileDetailsSection } from '../EditWidgetModalTileDetailsSection'
 import type { DashboardWidgetEditModalProps } from '../registry'
-import { ERROR_TRACKING_WIDGET_ORDER_DIRECTION_OPTIONS } from './constants'
 import { editErrorTrackingWidgetModalLogic } from './editErrorTrackingWidgetModalLogic'
 import { ERROR_TRACKING_WIDGET_ORDER_BY_OPTIONS } from './utils'
 
@@ -126,7 +126,7 @@ function EditErrorTrackingWidgetModalContents(): JSX.Element {
                                                 fullWidth
                                                 value={orderDirection}
                                                 onChange={(value) => setOrderDirection(value)}
-                                                options={[...ERROR_TRACKING_WIDGET_ORDER_DIRECTION_OPTIONS]}
+                                                options={[...WIDGET_LIST_ORDER_DIRECTION_OPTIONS]}
                                             />
                                         </LemonField.Pure>
                                         <LemonField.Pure
