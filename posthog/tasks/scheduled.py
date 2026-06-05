@@ -10,6 +10,7 @@ from celery.schedules import crontab
 from posthog.approvals.tasks import expire_old_change_requests, validate_pending_change_requests
 from posthog.caching.warming import schedule_warming_for_teams_task
 from posthog.clickhouse.client.execute_async import QueryStatusManager
+from posthog.models.team.production_event_activation import sweep_teams_ingested_production_event
 from posthog.tasks.ai_observability_usage_report import send_ai_observability_usage_reports
 from posthog.tasks.auth_token_cache_verification import verify_and_fix_auth_token_cache_task
 from posthog.tasks.email import (
@@ -199,6 +200,14 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
         crontab(hour="3", minute="0"),
         cleanup_stale_expiry_tracking_task.s(),
         name="team metadata expiry tracking cleanup",
+    )
+
+    # `ingested_production_event` sweep - daily at 4 AM, staggered from cleanup above
+    add_periodic_task_with_expiry(
+        sender,
+        crontab(hour="4", minute="0"),
+        sweep_teams_ingested_production_event.s(),
+        name="sweep teams ingested_production_event",
     )
 
     # LLM gateway policy cache sync - hourly at :05 to stagger from team_metadata at :00
