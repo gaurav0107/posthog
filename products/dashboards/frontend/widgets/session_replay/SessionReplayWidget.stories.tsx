@@ -8,6 +8,7 @@ import { WidgetCardBody } from '../../components/WidgetCard/WidgetCardBody'
 import { WidgetCardHeader, widgetCardShouldHideMoreButton } from '../../components/WidgetCard/WidgetCardHeader'
 import {
     mockMoreOverlay,
+    WIDGET_STORYBOOK_MOCK_DATE,
     widgetTileFrameDecorator,
     withSessionReplayProjectState,
 } from '../../components/WidgetCard/widgetCardStoryFixtures'
@@ -84,6 +85,7 @@ const meta: Meta<typeof SessionReplayWidgetTileStory> = {
     component: SessionReplayWidgetTileStory,
     parameters: {
         layout: 'padded',
+        mockDate: WIDGET_STORYBOOK_MOCK_DATE,
     },
     decorators: [...widgetTileFrameDecorator],
     args: {
