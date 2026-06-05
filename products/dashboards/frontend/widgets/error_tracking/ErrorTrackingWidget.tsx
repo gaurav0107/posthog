@@ -13,10 +13,10 @@ import { ErrorTrackingIssueListSkeleton } from 'products/error_tracking/frontend
 import { exceptionIngestionLogic } from 'products/error_tracking/frontend/components/SetupPrompt/exceptionIngestionLogic'
 import { ErrorTrackingIngestionPrompt } from 'products/error_tracking/frontend/components/SetupPrompt/SetupPrompt'
 
-import { WidgetCardBodyMessage, WidgetCardContent } from '../../components/WidgetCard'
+import { WidgetCardBodyMessage, WidgetCardContent, WidgetContentFooter } from '../../components/WidgetCard'
 import { WidgetCardProductIntroduction } from '../../components/WidgetCardProductIntroduction/WidgetCardProductIntroduction'
 import type { DashboardWidgetComponentProps } from '../registry'
-import { WidgetListCountFooter } from '../WidgetListCountFooter'
+import { WidgetListCount } from '../WidgetListCount'
 import { parseErrorTrackingWidgetConfig } from './errorTrackingWidgetConfigValidation'
 import { errorTrackingWidgetLogic } from './errorTrackingWidgetLogic'
 import { canConfigureErrorTrackingWidgetIssues } from './utils'
@@ -26,6 +26,7 @@ type ErrorTrackingWidgetResult = {
     hasMore?: boolean
     limit?: number
     totalCount?: number
+    /** Lower-bound total when the count query hit MAX_WIDGET_RESULT_LIMIT — footer shows "N+". */
     totalCountCapped?: boolean
 }
 
@@ -120,18 +121,17 @@ function ErrorTrackingWidgetBody({
     }
 
     return (
-        <WidgetCardContent
-            footer={
-                <WidgetListCountFooter
+        <WidgetCardContent>
+            <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
+            <WidgetContentFooter>
+                <WidgetListCount
                     shown={rows.length}
                     totalCount={payload?.totalCount}
                     totalCountCapped={payload?.totalCountCapped}
                     hasMore={payload?.hasMore}
                     dataAttr="error-tracking-widget-count"
                 />
-            }
-        >
-            <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
+            </WidgetContentFooter>
         </WidgetCardContent>
     )
 }

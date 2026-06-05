@@ -4,6 +4,7 @@ export {
     WidgetCardBodyMessage,
     WidgetCardBodySkeleton,
     WidgetCardContent,
+    WidgetContentFooter,
     WidgetCardSharedPlaceholderBody,
     type WidgetCardSharedPlaceholderCopy,
     WidgetLoadingState,

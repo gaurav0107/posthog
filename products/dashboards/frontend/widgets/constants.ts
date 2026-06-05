@@ -42,6 +42,7 @@ export const WIDGET_LIST_COUNT_RECORDINGS: WidgetListCountNoun = { singular: 're
 export function formatWidgetListCountFooter(
     shown: number,
     totalCount: number | undefined,
+    /** When true, `totalCount` is a lower bound — display as "N+" (count query hit MAX_WIDGET_RESULT_LIMIT). */
     totalCountCapped?: boolean,
     noun: WidgetListCountNoun = WIDGET_LIST_COUNT_ISSUES,
     hasMore?: boolean

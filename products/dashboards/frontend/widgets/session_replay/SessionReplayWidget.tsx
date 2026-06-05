@@ -12,10 +12,10 @@ import { sessionRecordingEventUsageLogic } from 'scenes/session-recordings/sessi
 import type { RecordingsQuery } from '~/queries/schema/schema-general'
 import type { SessionRecordingType } from '~/types'
 
-import { WidgetCardBodyMessage, WidgetCardContent } from '../../components/WidgetCard'
+import { WidgetCardBodyMessage, WidgetCardContent, WidgetContentFooter } from '../../components/WidgetCard'
 import { WIDGET_LIST_COUNT_RECORDINGS } from '../constants'
 import type { DashboardWidgetComponentProps } from '../registry'
-import { WidgetListCountFooter } from '../WidgetListCountFooter'
+import { WidgetListCount } from '../WidgetListCount'
 import { parseSessionReplayWidgetConfig } from './sessionReplayWidgetConfigValidation'
 
 type SessionReplayWidgetResult = {
@@ -23,6 +23,7 @@ type SessionReplayWidgetResult = {
     hasMore?: boolean
     limit?: number
     totalCount?: number
+    /** Lower-bound total when the count query hit MAX_WIDGET_RESULT_LIMIT — footer shows "N+". */
     totalCountCapped?: boolean
 }
 
@@ -86,9 +87,14 @@ export function SessionReplayWidget({ result, loading, config }: DashboardWidget
     }
 
     return (
-        <WidgetCardContent
-            footer={
-                <WidgetListCountFooter
+        <WidgetCardContent>
+            <div className="flex flex-col">
+                {recordings.map((recording) => (
+                    <SessionReplayWidgetRecordingRow key={recording.id} recording={recording} order={order} />
+                ))}
+            </div>
+            <WidgetContentFooter>
+                <WidgetListCount
                     shown={recordings.length}
                     totalCount={payload?.totalCount}
                     totalCountCapped={payload?.totalCountCapped}
@@ -96,13 +102,7 @@ export function SessionReplayWidget({ result, loading, config }: DashboardWidget
                     hasMore={payload?.hasMore}
                     dataAttr="session-replay-widget-count"
                 />
-            }
-        >
-            <div className="flex flex-col">
-                {recordings.map((recording) => (
-                    <SessionReplayWidgetRecordingRow key={recording.id} recording={recording} order={order} />
-                ))}
-            </div>
+            </WidgetContentFooter>
         </WidgetCardContent>
     )
 }
