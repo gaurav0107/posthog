@@ -4,6 +4,7 @@ import { emptyStateIllustration } from '@posthog/mcp-ui'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@posthog/quill'
 
 import type { TrendsChartDisplayOptions } from 'products/product_analytics/frontend/insights/trends/shared/trendsChartDisplayOptions'
+import { TrendsBarValueChartView } from 'products/product_analytics/frontend/insights/trends/TrendsBarValueChart/TrendsBarValueChartView'
 import { TrendsLineChartView } from 'products/product_analytics/frontend/insights/trends/TrendsLineChart/TrendsLineChartView'
 
 import { BarChart, BigNumber, Select, type Series } from './charts'
@@ -85,6 +86,24 @@ export function TrendsVisualizer({ query, results }: TrendsVisualizerProps): Rea
         const total = calculateTotal(results)
         const label = results[0] ? getSeriesLabel(results[0], 0) : 'Total'
         return <BigNumber value={total} label={label} />
+    }
+
+    // ActionsBarValue returns aggregated_value per series (empty data[]/days[]) — render a
+    // horizontal bar of totals, not a time series.
+    if (displayType === 'ActionsBarValue') {
+        const items = results.map((item, i) => ({
+            label: getSeriesLabel(item, i),
+            value: typeof item.aggregated_value === 'number' ? item.aggregated_value : 0,
+        }))
+        return (
+            <div className="flex flex-col w-full h-[400px]">
+                <TrendsBarValueChartView
+                    items={items}
+                    theme={CHART_THEME}
+                    getColor={(i) => CHART_COLORS[i % CHART_COLORS.length]!}
+                />
+            </div>
+        )
     }
 
     const lineDisplayOptions: TrendsChartDisplayOptions = {
