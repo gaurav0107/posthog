@@ -30,8 +30,8 @@ tools:
 
             (3) set `prompt` (≤4000 chars, with no insight or dashboard) — schedule a recurring LLM-generated report
             (`resource_type: "ai_prompt"`). Available on PostHog Cloud (self-hosted production is not eligible) once the
-            organization has approved AI data processing and prompt subscriptions are enabled for it; otherwise create is
-            rejected with a 400. Creating a prompt subscription also requires the `query:read` scope — the report
+            organization has approved AI data processing and prompt subscriptions are enabled for it; otherwise create
+            is rejected with a 400. Creating a prompt subscription also requires the `query:read` scope — the report
             runs LLM-generated HogQL over your data — so a `subscription:write`-only token is rejected for this kind.
 
             Delivery is set by `target_type` — `email` or `slack`. (Insight and dashboard subscriptions also accept
@@ -60,8 +60,8 @@ tools:
         description: >
             Soft-delete a subscription. Stops all future deliveries and returns the subscription with `deleted: true`.
             One-way via MCP — there is no restore tool, so re-create the subscription if you need it back. Deleting an
-            prompt subscription additionally requires the `query:read` scope (the backend gates every write touching
-            a prompt subscription on query access).
+            prompt subscription additionally requires the `query:read` scope (the backend gates every write touching a
+            prompt subscription on query access).
         param_overrides:
             id:
                 cast: string-int
@@ -125,8 +125,8 @@ tools:
         title: List subscriptions
         description: >
             List the team's subscriptions. Use `search` to filter by title, insight name (including the auto-generated
-            name of an unnamed insight), or dashboard name. Prompt subscriptions are only matched on their `title` —
-            the `prompt` text is not searchable.
+            name of an unnamed insight), or dashboard name. Prompt subscriptions are only matched on their `title` — the
+            `prompt` text is not searchable.
         response:
             exclude:
                 - invite_message
@@ -141,13 +141,13 @@ tools:
             idempotent: true
         title: Update subscription
         description: >
-            Update a subscription's mutable fields (title, target, schedule, the `prompt` for prompt subscriptions, `enabled`). The kind
-            (`resource_type`) is fixed at create — a PATCH that would introduce another kind's field (e.g. a `prompt` on
-            an insight sub) is rejected with 400. For prompt subs, re-enabling a previously auto-disabled sub requires both
-            a valid `prompt` (already persisted or supplied in the PATCH body) and that the original creator is still an
-            active user; otherwise it is rejected with 400. Editing or re-enabling a prompt subscription
-            additionally requires the `query:read` scope. Use `subscriptions-delete` to soft-delete — `deleted` is not
-            settable here.
+            Update a subscription's mutable fields (title, target, schedule, the `prompt` for prompt subscriptions,
+            `enabled`). The kind (`resource_type`) is fixed at create — a PATCH that would introduce another kind's
+            field (e.g. a `prompt` on an insight sub) is rejected with 400. For prompt subs, re-enabling a previously
+            auto-disabled sub requires both a valid `prompt` (already persisted or supplied in the PATCH body) and that
+            the original creator is still an active user; otherwise it is rejected with 400. Editing or re-enabling a
+            prompt subscription additionally requires the `query:read` scope. Use `subscriptions-delete` to soft-delete
+            — `deleted` is not settable here.
         exclude_params:
             - deleted
             - invite_message
