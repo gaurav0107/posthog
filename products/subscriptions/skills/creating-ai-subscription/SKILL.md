@@ -7,7 +7,7 @@ description: >
   a one-off report.
 ---
 
-# Creating an AI subscription
+# Creating a prompt subscription
 
 Use this skill when the user wants a **recurring** AI-generated report delivered on
 a schedule.
@@ -16,7 +16,7 @@ a schedule.
 
 | Tool                                     | Purpose                                             |
 | ---------------------------------------- | --------------------------------------------------- |
-| `posthog:subscriptions-create`           | Create the recurring AI subscription                |
+| `posthog:subscriptions-create`           | Create the recurring prompt subscription            |
 | `posthog:subscriptions-list`             | Confirm it landed; inspect existing subscriptions   |
 | `posthog:integrations-list`              | Find a Slack `integration_id` (filter `kind=slack`) |
 | `posthog:integrations-channels-retrieve` | List a Slack integration's channels (id + name)     |
@@ -30,7 +30,7 @@ The endpoint enforces three create-time gates and will return 400 if any fails:
 2. **Org-level "AI data processing approved"** — must be toggled on in
    `Org settings → Data → AI data processing`. The user must opt in to AI features
    for the organization first.
-3. **AI subscriptions enabled** for the organization — a PostHog-managed rollout
+3. **Prompt subscriptions enabled** for the organization — a PostHog-managed rollout
    flag. If it's off, the org has not been granted access yet; tell the user to
    reach out to PostHog to enable it (there is no self-serve toggle).
 
@@ -38,15 +38,15 @@ If any of the three is missing, stop and tell the user which one to fix —
 re-calling the tool will not help.
 
 Your access token also needs the **`query:read`** scope in addition to
-`subscription:write`: an AI subscription runs LLM-generated HogQL over the project's
+`subscription:write`: a prompt subscription runs LLM-generated HogQL over the project's
 data, so the backend requires query access to create, edit/re-enable, test-deliver,
 or delete one. A `subscription:write`-only token is rejected with a 403.
 
 ## Required arguments
 
 ```yaml
-prompt: "..."                         # ≤4000 chars; setting this (with no insight/dashboard) makes it an AI sub → resource_type "ai_prompt"
-target_type: "email" | "slack"        # webhook is rejected for AI subs
+prompt: "..."                         # ≤4000 chars; setting this (with no insight/dashboard) makes it a prompt sub → resource_type "ai_prompt"
+target_type: "email" | "slack"        # webhook is rejected for prompt subs
 target_value: "..."                   # comma-separated emails, or "<channel_id>|<channel_name>"
 frequency: "daily" | "weekly" | "monthly" | "yearly"
 interval: 1                            # 1 = every tick; 2 = every other tick; etc.
@@ -112,9 +112,9 @@ title: 'Daily onboarding watch'
 ## Pitfalls
 
 - **The kind is immutable.** It's derived from which relation is set, so you can't flip an
-  insight or dashboard sub into an AI sub after the fact (or vice versa) — a PATCH that adds a
+  insight or dashboard sub into a prompt sub after the fact (or vice versa) — a PATCH that adds a
   `prompt` to an insight sub is rejected. Pick the right kind at create time.
-- **Re-enabling a previously auto-disabled AI sub** has two preconditions, both
+- **Re-enabling a previously auto-disabled prompt sub** has two preconditions, both
   enforced on the PATCH: (1) a valid `prompt` — already persisted on the row, or a
   new one in the PATCH body (so bare `{"enabled": true}` works when the stored prompt
   is still valid, but is rejected when the disable cause was an invalid prompt until
