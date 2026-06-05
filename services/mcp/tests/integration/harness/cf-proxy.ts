@@ -1,27 +1,8 @@
-import { createServer } from 'node:net'
 import { unstable_dev, type Unstable_DevWorker } from 'wrangler'
 
 import { startHonoHarness } from './hono'
+import { reserveFreePort } from './net-utils'
 import type { IntegrationEnv, IntegrationHarness } from './types'
-
-// Bind a Node TCP server to port 0 to get a free port, then release it. There's
-// a small race vs hard-coded ports, but it keeps the harness parallel-safe.
-async function reserveFreePort(): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const server = createServer()
-        server.unref()
-        server.once('error', reject)
-        server.listen(0, '127.0.0.1', () => {
-            const address = server.address()
-            if (typeof address === 'object' && address && 'port' in address) {
-                const port = address.port
-                server.close(() => resolve(port))
-            } else {
-                server.close(() => reject(new Error('Failed to read assigned port')))
-            }
-        })
-    })
-}
 
 // Boots the full proxy stack:
 //   1. A Hono listener (with a real Redis on `TEST_REDIS_URL` / db `TEST_REDIS_DB`)

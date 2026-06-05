@@ -1,28 +1,7 @@
-import { createServer } from 'node:net'
 import { unstable_dev, type Unstable_DevWorker } from 'wrangler'
 
+import { reserveFreePort } from './net-utils'
 import type { IntegrationEnv, IntegrationHarness } from './types'
-
-// `vars` are baked into workerd at boot, so we need MCP_APPS_BASE_URL to know
-// the listener's port up-front. Bind a Node TCP server to port 0, read the
-// kernel-assigned port, then close — workerd grabs that port a moment later.
-// Tiny race window vs hardcoding a fixed port; tests stay parallel-safe.
-async function reserveFreePort(): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const server = createServer()
-        server.unref()
-        server.once('error', reject)
-        server.listen(0, '127.0.0.1', () => {
-            const address = server.address()
-            if (typeof address === 'object' && address && 'port' in address) {
-                const port = address.port
-                server.close(() => resolve(port))
-            } else {
-                server.close(() => reject(new Error('Failed to read assigned port')))
-            }
-        })
-    })
-}
 
 // Boots a real workerd via `wrangler unstable_dev` so the worker entry point
 // (auth gate, routing, and `/mcp` proxy to the Hono runtime) runs end-to-end the
