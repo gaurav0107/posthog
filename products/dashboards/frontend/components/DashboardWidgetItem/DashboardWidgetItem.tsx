@@ -20,7 +20,9 @@ import {
     tryGetDashboardWidgetCatalogEntry,
     type ResolvedDashboardWidgetCatalogEntry,
 } from '../../widget_types/catalog'
+import { useWidgetAvailability } from '../../widget_types/widgetAvailability'
 import { userHasDashboardWidgetProductAccess } from '../../widgetProductAccess'
+import { DASHBOARD_WIDGET_TILE_FILTERS_READONLY_REASON } from '../../widgets/constants'
 import {
     getDashboardWidgetDefinition,
     type DashboardWidgetComponentProps,
@@ -140,6 +142,8 @@ function DashboardWidgetItemContent({
             ? headerCatalogEntry.titleHref
             : undefined
 
+    const canUpdateWidgetTileConfig = !!onUpdateWidgetTile
+
     const componentProps: DashboardWidgetComponentProps = {
         tileId: tile.id,
         config: widget.config,
@@ -147,13 +151,15 @@ function DashboardWidgetItemContent({
         loading,
         error,
         onRefresh,
-        onUpdateConfig: onUpdateWidgetTile
+        onUpdateConfig: canUpdateWidgetTileConfig
             ? async (config) => {
                   await onUpdateWidgetTile({ config })
               }
             : undefined,
     }
 
+    const TileFilters = definition?.TileFilters
+    const { isAvailable: showTileFilters } = useWidgetAvailability(headerCatalogEntry.availability)
     const EditModal = definition?.EditModal
 
     const hasDashboardSectionActions =
@@ -243,6 +249,16 @@ function DashboardWidgetItemContent({
                 }
                 onDragHandleMouseDown={onDragHandleMouseDown}
             />
+            {!showSharedPlaceholder && showTileFilters && TileFilters ? (
+                <TileFilters
+                    tileId={tile.id}
+                    config={widget.config}
+                    onUpdateConfig={componentProps.onUpdateConfig}
+                    disabledReason={
+                        canUpdateWidgetTileConfig ? undefined : DASHBOARD_WIDGET_TILE_FILTERS_READONLY_REASON
+                    }
+                />
+            ) : null}
             {showSharedPlaceholder ? (
                 <WidgetCardSharedPlaceholderBody
                     copy={headerCatalogEntry.sharedPlaceholder ?? DEFAULT_SHARED_DASHBOARD_WIDGET_PLACEHOLDER}
