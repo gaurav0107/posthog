@@ -7,6 +7,7 @@ import type { QuickFilter } from '~/types'
 import {
     AssigneeIconDisplay,
     AssigneeLabelDisplay,
+    AssigneeResolver,
 } from 'products/error_tracking/frontend/components/Assignee/AssigneeDisplay'
 import { LabelIndicator, StatusIndicator } from 'products/error_tracking/frontend/components/Indicators'
 import type { ErrorTrackingStatusSelectValue } from 'products/error_tracking/frontend/components/IssueFilters/Status'
@@ -75,13 +76,19 @@ export function ErrorTrackingAssigneeReadOnlyValue({
 }): JSX.Element {
     return (
         <WidgetTileFilterReadOnlyValue>
-            <AssigneeIconDisplay assignee={assignee} size="small" />
-            <AssigneeLabelDisplay
-                assignee={assignee}
-                placeholder="Any assignee"
-                size="small"
-                className="text-primary"
-            />
+            <AssigneeResolver assignee={assignee}>
+                {({ assignee: resolvedAssignee }) => (
+                    <>
+                        <AssigneeIconDisplay assignee={resolvedAssignee} size="small" />
+                        <AssigneeLabelDisplay
+                            assignee={resolvedAssignee}
+                            placeholder="Any assignee"
+                            size="small"
+                            className="text-primary"
+                        />
+                    </>
+                )}
+            </AssigneeResolver>
         </WidgetTileFilterReadOnlyValue>
     )
 }

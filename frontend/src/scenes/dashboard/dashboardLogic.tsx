@@ -1842,7 +1842,7 @@ export const dashboardLogic = kea<dashboardLogicType>([
             },
         ],
     })),
-    events(({ actions, props, values }) => ({
+    events(({ actions, props, values, cache }) => ({
         afterMount: () => {
             // NOTE: initial dashboard load is done after variables are loaded in initialVariablesLoaded
             if (props.id) {
@@ -1889,14 +1889,6 @@ export const dashboardLogic = kea<dashboardLogicType>([
             cache.widgetTileRefreshScheduler?.cancelAll()
             actions.abortAnyRunningQuery()
         },
-        scheduleRefreshDashboardWidgets: ({ tileId }) => {
-            if (!cache.widgetTileRefreshScheduler) {
-                cache.widgetTileRefreshScheduler = createDashboardWidgetTileRefreshScheduler((id) =>
-                    actions.refreshDashboardWidgets({ tileIds: [id], forceRefresh: true })
-                )
-            }
-            cache.widgetTileRefreshScheduler.schedule(tileId)
-        },
     })),
     sharedListeners(({ values, props, actions }) => ({
         reportRefreshTiming: ({ shortId }) => {
@@ -1927,6 +1919,14 @@ export const dashboardLogic = kea<dashboardLogicType>([
         },
     })),
     listeners(({ actions, values, cache, props, sharedListeners }) => ({
+        scheduleRefreshDashboardWidgets: ({ tileId }: { tileId: number }) => {
+            if (!cache.widgetTileRefreshScheduler) {
+                cache.widgetTileRefreshScheduler = createDashboardWidgetTileRefreshScheduler((id) =>
+                    actions.refreshDashboardWidgets({ tileIds: [id], forceRefresh: true })
+                )
+            }
+            cache.widgetTileRefreshScheduler.schedule(tileId)
+        },
         setAddWidgetModalOpen: ({ open }) => {
             if (open) {
                 actions.clearAddWidgetSelectedTypes()
