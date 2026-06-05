@@ -42,12 +42,11 @@ export const WIDGET_LIST_COUNT_RECORDINGS: WidgetListCountNoun = { singular: 're
 export function formatWidgetListCountFooter(
     shown: number,
     totalCount: number | undefined,
-    /** When true, `totalCount` is a lower bound — display as "N+" (count query hit MAX_WIDGET_RESULT_LIMIT). */
-    totalCountCapped?: boolean,
+    totalCountIsLowerBound?: boolean,
     noun: WidgetListCountNoun = WIDGET_LIST_COUNT_ISSUES,
     hasMore?: boolean
 ): string {
-    const label = shown === 1 && totalCount === 1 && !totalCountCapped ? noun.singular : noun.plural
+    const label = shown === 1 && totalCount === 1 && !totalCountIsLowerBound ? noun.singular : noun.plural
 
     if (totalCount === undefined) {
         if (hasMore && shown > 0) {
@@ -56,6 +55,6 @@ export function formatWidgetListCountFooter(
         return `${shown} ${shown === 1 ? noun.singular : noun.plural}`
     }
 
-    const totalLabel = totalCountCapped ? `${totalCount}+` : String(totalCount)
+    const totalLabel = totalCountIsLowerBound ? `${totalCount}+` : String(totalCount)
     return `${shown} of ${totalLabel} ${label}`
 }

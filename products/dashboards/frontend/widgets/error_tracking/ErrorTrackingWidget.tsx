@@ -13,10 +13,15 @@ import { ErrorTrackingIssueListSkeleton } from 'products/error_tracking/frontend
 import { exceptionIngestionLogic } from 'products/error_tracking/frontend/components/SetupPrompt/exceptionIngestionLogic'
 import { ErrorTrackingIngestionPrompt } from 'products/error_tracking/frontend/components/SetupPrompt/SetupPrompt'
 
-import { WidgetCardBodyMessage, WidgetCardContent, WidgetContentFooter } from '../../components/WidgetCard'
+import {
+    WidgetCardBodyMessage,
+    WidgetCardContent,
+    WidgetCardContentScroll,
+    WidgetContentFooter,
+    WidgetListCount,
+} from '../../components/WidgetCard'
 import { WidgetCardProductIntroduction } from '../../components/WidgetCardProductIntroduction/WidgetCardProductIntroduction'
 import type { DashboardWidgetComponentProps } from '../registry'
-import { WidgetListCount } from '../WidgetListCount'
 import { parseErrorTrackingWidgetConfig } from './errorTrackingWidgetConfigValidation'
 import { errorTrackingWidgetLogic } from './errorTrackingWidgetLogic'
 import { canConfigureErrorTrackingWidgetIssues } from './utils'
@@ -26,7 +31,6 @@ type ErrorTrackingWidgetResult = {
     hasMore?: boolean
     limit?: number
     totalCount?: number
-    /** Lower-bound total when the count query hit MAX_WIDGET_RESULT_LIMIT — footer shows "N+". */
     totalCountCapped?: boolean
 }
 
@@ -40,7 +44,9 @@ export function ErrorTrackingWidget({
     if (loading) {
         return (
             <WidgetCardContent>
-                <ErrorTrackingIssueListSkeleton rowCount={4} className="w-full" />
+                <WidgetCardContentScroll>
+                    <ErrorTrackingIssueListSkeleton rowCount={4} className="w-full" />
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
@@ -65,9 +71,11 @@ function ErrorTrackingWidgetSetupGate({ children }: { children: ReactNode }): JS
     if (hasSentExceptionEventLoading || !currentTeam) {
         return (
             <WidgetCardContent>
-                <div className="flex justify-center">
-                    <Spinner />
-                </div>
+                <WidgetCardContentScroll>
+                    <div className="flex justify-center">
+                        <Spinner />
+                    </div>
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
@@ -75,12 +83,14 @@ function ErrorTrackingWidgetSetupGate({ children }: { children: ReactNode }): JS
     if (!canConfigureErrorTrackingWidgetIssues(currentTeam, hasSentExceptionEvent)) {
         return (
             <WidgetCardContent>
-                <ErrorTrackingIngestionPrompt
-                    className="border-none mb-0 mt-0 p-4"
-                    introductionStacked
-                    IntroductionComponent={WidgetCardProductIntroduction}
-                    actionElementClassName="flex flex-col items-center gap-4"
-                />
+                <WidgetCardContentScroll>
+                    <ErrorTrackingIngestionPrompt
+                        className="border-none mb-0 mt-0 p-4"
+                        introductionStacked
+                        IntroductionComponent={WidgetCardProductIntroduction}
+                        actionElementClassName="flex flex-col items-center gap-4"
+                    />
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
@@ -104,30 +114,34 @@ function ErrorTrackingWidgetBody({
     if (rows.length === 0) {
         return (
             <WidgetCardContent>
-                <WidgetCardBodyMessage>
-                    <div
-                        className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
-                        data-attr="error-tracking-widget-empty-state"
-                    >
-                        <SupermanHog className="size-20 shrink-0" />
-                        <p className="m-0 text-base font-semibold text-primary">All clear!</p>
-                        <p className="m-0 text-sm text-muted">
-                            No issues matched your filters. That's a good thing. Enjoy the quiet.
-                        </p>
-                    </div>
-                </WidgetCardBodyMessage>
+                <WidgetCardContentScroll>
+                    <WidgetCardBodyMessage>
+                        <div
+                            className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
+                            data-attr="error-tracking-widget-empty-state"
+                        >
+                            <SupermanHog className="size-20 shrink-0" />
+                            <p className="m-0 text-base font-semibold text-primary">All clear!</p>
+                            <p className="m-0 text-sm text-muted">
+                                No issues matched your filters. That's a good thing. Enjoy the quiet.
+                            </p>
+                        </div>
+                    </WidgetCardBodyMessage>
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
 
     return (
         <WidgetCardContent>
-            <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
+            <WidgetCardContentScroll>
+                <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
+            </WidgetCardContentScroll>
             <WidgetContentFooter>
                 <WidgetListCount
                     shown={rows.length}
                     totalCount={payload?.totalCount}
-                    totalCountCapped={payload?.totalCountCapped}
+                    totalCountIsLowerBound={payload?.totalCountCapped}
                     hasMore={payload?.hasMore}
                     dataAttr="error-tracking-widget-count"
                 />
