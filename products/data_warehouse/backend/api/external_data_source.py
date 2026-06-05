@@ -763,8 +763,8 @@ class ExternalDataSourceSerializers(UserAccessControlSerializerMixin, serializer
         )
 
         # Some sources keep their connection target in a differently named field (e.g. Okta's
-        # `okta_domain`). Changing one would send the preserved credential to a new host — the same
-        # exfiltration risk as a `host` change — so require re-entry too.
+        # `okta_domain`, Freshdesk's `subdomain`). Changing one would send the preserved credential
+        # to a new host — the same exfiltration risk as a `host` change — so require re-entry too.
         connection_host_changed = connection_host_changed or any(
             field in incoming_job_inputs and incoming_job_inputs[field] != existing_job_inputs.get(field)
             for field in source.connection_host_fields
@@ -1447,6 +1447,8 @@ class ExternalDataSourceViewSet(TeamAndOrgViewSetMixin, AccessControlViewSetMixi
                         enabled_columns,
                         source_schema.detected_primary_keys if source_schema else None,
                         incremental_field,
+                        # Direct-postgres columns are keyed by raw, case-sensitive source names.
+                        normalize=False,
                     ),
                     source_catalog=metadata_source_catalog,
                     source_schema=cast(str, metadata_source_schema),
