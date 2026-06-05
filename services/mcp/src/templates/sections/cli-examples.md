@@ -31,6 +31,18 @@ Assistant: Now I can list events and pick the onboarding-related ones.
 [Runs posthog:exec({ "command": "call read-data-schema {\"query\": {\"kind\": \"events\"}}" })]
 </example>
 
+**Rendering a visualization for the user:**
+
+`render_ui` is a separate tool (not an `exec` command). Reach for it when an interactive visualization helps the user understand a result — a final answer or an intermediate step. Pass a UI-app `tool_name` and the same `tool_input` you would `call` that tool with; the app fetches its own data, so you do not need to `call` the tool first. Only tools that have a UI app are accepted (see `render_ui`'s `tool_name` enum).
+
+<example>
+User: Pull up our "NPS — Q3" survey so I can see it
+Assistant: Let me find the survey tool and check its schema.
+[Runs posthog:exec({ "command": "search survey" }), then posthog:exec({ "command": "info survey-get" })]
+Assistant: Now I'll render it for you.
+[Runs render_ui({ "tool_name": "survey-get", "tool_input": { "surveyId": "abc123" } })]
+</example>
+
 **INCORRECT usage patterns — NEVER do this:**
 
 <bad-example>
