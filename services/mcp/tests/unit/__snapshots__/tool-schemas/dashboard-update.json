@@ -1,24 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
-        "breakdown_colors": {
-            "description": "Custom color mapping for breakdown values."
-        },
-        "data_color_theme_id": {
-            "anyOf": [
-                {
-                    "type": "number"
-                },
-                {
-                    "type": "null"
-                }
-            ],
-            "description": "ID of the color theme used for chart visualizations."
-        },
-        "delete_insights": {
-            "description": "When deleting, also delete insights that are only on this dashboard.",
-            "type": "boolean"
-        },
         "description": {
             "type": "string"
         },
@@ -40,20 +22,6 @@
         "pinned": {
             "type": "boolean"
         },
-        "quick_filter_ids": {
-            "anyOf": [
-                {
-                    "items": {
-                        "type": "string"
-                    },
-                    "type": "array"
-                },
-                {
-                    "type": "null"
-                }
-            ],
-            "description": "List of quick filter IDs associated with this dashboard"
-        },
         "restriction_level": {
             "anyOf": [
                 {
@@ -64,27 +32,304 @@
                     "const": 37,
                     "type": "number"
                 }
-            ],
-            "description": "* `21` - Everyone in the project can edit\n* `37` - Only those invited to this dashboard can edit"
+            ]
         },
         "tags": {
-            "items": {},
+            "items": {
+                "type": "string"
+            },
             "type": "array"
         },
-        "use_dashboard": {
-            "anyOf": [
-                {
-                    "type": "number"
+        "tiles": {
+            "description": "Dashboard tiles to update. Widget tiles accept nested widget.config patches.",
+            "items": {
+                "properties": {
+                    "id": {
+                        "description": "Dashboard tile ID to update.",
+                        "type": "number"
+                    },
+                    "widget": {
+                        "description": "Nested widget row updates.",
+                        "properties": {
+                            "config": {
+                                "anyOf": [
+                                    {
+                                        "properties": {
+                                            "assignee": {
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "id": {},
+                                                            "type": {}
+                                                        },
+                                                        "required": ["id", "type"],
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ],
+                                                "description": "Filter by assignee ({type: user|role, id}). Omit for any assignee."
+                                            },
+                                            "dateRange": {
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "date_from": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "description": "* `-14d` - -14d\n* `-1h` - -1h\n* `-24h` - -24h\n* `-30d` - -30d\n* `-3h` - -3h\n* `-7d` - -7d\n* `-90d` - -90d",
+                                                                        "enum": [
+                                                                            "-14d",
+                                                                            "-1h",
+                                                                            "-24h",
+                                                                            "-30d",
+                                                                            "-3h",
+                                                                            "-7d",
+                                                                            "-90d"
+                                                                        ],
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            },
+                                            "filterTestAccounts": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "boolean"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            },
+                                            "limit": {
+                                                "default": 10,
+                                                "description": "Maximum number of issues to return.",
+                                                "maximum": 25,
+                                                "minimum": 1,
+                                                "type": "number"
+                                            },
+                                            "orderBy": {
+                                                "default": "occurrences",
+                                                "description": "Issue ranking column.\n\n* `first_seen` - first_seen\n* `last_seen` - last_seen\n* `occurrences` - occurrences\n* `sessions` - sessions\n* `users` - users",
+                                                "enum": ["last_seen", "first_seen", "occurrences", "users", "sessions"],
+                                                "type": "string"
+                                            },
+                                            "orderDirection": {
+                                                "default": "DESC",
+                                                "description": "Sort direction for orderBy.\n\n* `ASC` - ASC\n* `DESC` - DESC",
+                                                "enum": ["ASC", "DESC"],
+                                                "type": "string"
+                                            },
+                                            "status": {
+                                                "default": "active",
+                                                "description": "Issue status filter.\n\n* `active` - active\n* `all` - all\n* `archived` - archived\n* `pending_release` - pending_release\n* `resolved` - resolved\n* `suppressed` - suppressed",
+                                                "enum": [
+                                                    "archived",
+                                                    "active",
+                                                    "resolved",
+                                                    "pending_release",
+                                                    "suppressed",
+                                                    "all"
+                                                ],
+                                                "type": "string"
+                                            },
+                                            "widgetFilters": {
+                                                "anyOf": [
+                                                    {
+                                                        "additionalProperties": {
+                                                            "properties": {
+                                                                "filterId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "operator": {
+                                                                    "type": "string"
+                                                                },
+                                                                "optionId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "propertyName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {}
+                                                            },
+                                                            "required": [
+                                                                "filterId",
+                                                                "propertyName",
+                                                                "optionId",
+                                                                "operator"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "propertyNames": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    {
+                                        "properties": {
+                                            "dateRange": {
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "date_from": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "description": "* `-14d` - -14d\n* `-1h` - -1h\n* `-24h` - -24h\n* `-30d` - -30d\n* `-3h` - -3h\n* `-7d` - -7d\n* `-90d` - -90d",
+                                                                        "enum": [
+                                                                            "-14d",
+                                                                            "-1h",
+                                                                            "-24h",
+                                                                            "-30d",
+                                                                            "-3h",
+                                                                            "-7d",
+                                                                            "-90d"
+                                                                        ],
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            },
+                                            "filterTestAccounts": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "boolean"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            },
+                                            "limit": {
+                                                "default": 10,
+                                                "description": "Maximum number of recordings to return.",
+                                                "maximum": 25,
+                                                "minimum": 1,
+                                                "type": "number"
+                                            },
+                                            "orderBy": {
+                                                "default": "start_time",
+                                                "description": "Recording ranking column.\n\n* `activity_score` - activity_score\n* `click_count` - click_count\n* `console_error_count` - console_error_count\n* `duration` - duration\n* `recording_duration` - recording_duration\n* `start_time` - start_time",
+                                                "enum": [
+                                                    "activity_score",
+                                                    "click_count",
+                                                    "console_error_count",
+                                                    "duration",
+                                                    "recording_duration",
+                                                    "start_time"
+                                                ],
+                                                "type": "string"
+                                            },
+                                            "orderDirection": {
+                                                "default": "DESC",
+                                                "description": "Sort direction for orderBy.\n\n* `ASC` - ASC\n* `DESC` - DESC",
+                                                "enum": ["ASC", "DESC"],
+                                                "type": "string"
+                                            },
+                                            "widgetFilters": {
+                                                "anyOf": [
+                                                    {
+                                                        "additionalProperties": {
+                                                            "properties": {
+                                                                "filterId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "operator": {
+                                                                    "type": "string"
+                                                                },
+                                                                "optionId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "propertyName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {}
+                                                            },
+                                                            "required": [
+                                                                "filterId",
+                                                                "propertyName",
+                                                                "optionId",
+                                                                "operator"
+                                                            ],
+                                                            "type": "object"
+                                                        },
+                                                        "propertyNames": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ],
+                                "description": "Widget-specific configuration. Shape depends on the tile's widget_type."
+                            },
+                            "description": {
+                                "description": "Optional markdown description shown when show_description is enabled.",
+                                "type": "string"
+                            },
+                            "id": {
+                                "description": "Existing widget row ID when updating a widget tile via dashboard PATCH.",
+                                "type": "string"
+                            },
+                            "name": {
+                                "anyOf": [
+                                    {
+                                        "maxLength": 400,
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ],
+                                "description": "Optional custom display name for the widget tile."
+                            },
+                            "widget_type": {
+                                "description": "Widget type identifier (cannot be changed on update).\n\n* `error_tracking_list` - error_tracking_list\n* `session_replay_list` - session_replay_list",
+                                "enum": ["error_tracking_list", "session_replay_list"],
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    }
                 },
-                {
-                    "type": "null"
-                }
-            ],
-            "description": "ID of an existing dashboard to duplicate."
-        },
-        "use_template": {
-            "description": "Template key to create the dashboard from a predefined template.",
-            "type": "string"
+                "type": "object"
+            },
+            "type": "array"
         }
     },
     "required": ["id"],

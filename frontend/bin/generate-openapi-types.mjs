@@ -801,6 +801,139 @@ for (let i = 0; i < results.length; i++) {
     }
 }
 
+function loadDashboardWidgetConfigSchemaRoots() {
+    const rootsFile = path.resolve(productsDir, 'dashboards/frontend/generated/widget-config-schema-roots.json')
+    if (!fs.existsSync(rootsFile)) {
+        console.error(
+            `Missing ${path.relative(repoRoot, rootsFile)}. Run hogli build:widget-types before hogli build:openapi-types.`
+        )
+        process.exit(1)
+    }
+    const parsed = JSON.parse(fs.readFileSync(rootsFile, 'utf-8'))
+    const schemaRoots = parsed?.schemaRoots
+    if (!Array.isArray(schemaRoots) || schemaRoots.length === 0) {
+        console.error(`${path.relative(repoRoot, rootsFile)} must contain a non-empty schemaRoots array.`)
+        process.exit(1)
+    }
+    return schemaRoots
+}
+
+if (!skipZod) {
+    const DASHBOARD_WIDGET_CONFIG_SCHEMA_ROOTS = loadDashboardWidgetConfigSchemaRoots()
+    const fullSchema = JSON.parse(fs.readFileSync(schemaPath, 'utf-8'))
+    const allComponentSchemas = fullSchema.components?.schemas ?? {}
+    const resolvedWidgetConfigRefs = new Set(DASHBOARD_WIDGET_CONFIG_SCHEMA_ROOTS)
+    let widgetConfigRefsExpanded = true
+    while (widgetConfigRefsExpanded) {
+        widgetConfigRefsExpanded = false
+        for (const name of Array.from(resolvedWidgetConfigRefs)) {
+            const defn = allComponentSchemas[name]
+            if (!defn) {
+                continue
+            }
+            const refs = JSON.stringify(defn).match(/#\/components\/schemas\/([^"]+)/g) ?? []
+            for (const ref of refs) {
+                const refName = ref.replace('#/components/schemas/', '')
+                if (!resolvedWidgetConfigRefs.has(refName)) {
+                    resolvedWidgetConfigRefs.add(refName)
+                    widgetConfigRefsExpanded = true
+                }
+            }
+        }
+    }
+    const widgetConfigSchemas = {}
+    for (const name of resolvedWidgetConfigRefs) {
+        if (allComponentSchemas[name]) {
+            widgetConfigSchemas[name] = allComponentSchemas[name]
+        }
+    }
+
+    const widgetConfigOutputDir = path.resolve(productsDir, 'dashboards/frontend/generated')
+    fs.mkdirSync(widgetConfigOutputDir, { recursive: true })
+    const widgetConfigTempFile = path.join(tmpDir, 'dashboard-widget-configs.json')
+    const widgetConfigZodFile = path.join(widgetConfigOutputDir, 'widget-configs.zod.ts')
+    const widgetConfigSchemaDoc = {
+        openapi: fullSchema.openapi,
+        info: fullSchema.info,
+        paths: Object.fromEntries(
+            DASHBOARD_WIDGET_CONFIG_SCHEMA_ROOTS.map((schemaName) => [
+                `/_codegen/${schemaName}`,
+                {
+                    get: {
+                        operationId: `codegen_${schemaName}`,
+                        responses: {
+                            200: {
+                                description: 'codegen stub',
+                                content: {
+                                    'application/json': {
+                                        schema: { $ref: `#/components/schemas/${schemaName}` },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            ])
+        ),
+        components: {
+            ...fullSchema.components,
+            schemas: widgetConfigSchemas,
+        },
+    }
+    fs.writeFileSync(widgetConfigTempFile, JSON.stringify(widgetConfigSchemaDoc, null, 2))
+
+    const widgetConfigOrvalConfig = {
+        input: widgetConfigTempFile,
+        output: {
+            target: widgetConfigZodFile,
+            mode: 'split',
+            client: 'zod',
+            prettier: false,
+            override: {
+                header: (info) => [
+                    'Auto-generated Zod schemas for dashboard widget configs from the Django OpenAPI schema.',
+                    'To regenerate: hogli build:openapi',
+                    '',
+                    ...(info?.title ? [info.title] : []),
+                    ...(info?.version ? ['OpenAPI spec version: ' + info.version] : []),
+                ],
+                zod: {
+                    generate: {
+                        param: false,
+                        query: false,
+                        header: false,
+                        body: false,
+                        response: true,
+                    },
+                },
+                components: {
+                    schemas: { suffix: 'Api' },
+                },
+            },
+        },
+    }
+
+    console.log('')
+    console.log('Generating dashboard widget config Zod schemas...')
+    const widgetConfigResults = await runOrvalParallel([
+        { config: widgetConfigOrvalConfig, label: 'dashboards:widget-configs:zod' },
+    ])
+    const widgetConfigResult = widgetConfigResults[0]
+    if (widgetConfigResult.status === 'fulfilled' && fs.existsSync(widgetConfigZodFile)) {
+        fixNullDefaults(widgetConfigZodFile)
+        annotatePureZodExports(widgetConfigZodFile)
+        console.log(`   ✓ dashboards:widget-configs:zod → ${path.relative(repoRoot, widgetConfigZodFile)}`)
+        if (!outputDirs.includes(widgetConfigOutputDir)) {
+            outputDirs.push(widgetConfigOutputDir)
+        }
+    } else {
+        console.error(
+            `   ✗ dashboards:widget-configs:zod: ${widgetConfigResult.reason?.message || widgetConfigResult.reason}`
+        )
+        failed++
+    }
+}
+
 // Run oxfmt once on all generated files
 if (outputDirs.length > 0) {
     console.log('')

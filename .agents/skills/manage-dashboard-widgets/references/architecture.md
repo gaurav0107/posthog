@@ -15,9 +15,10 @@ Dashboard
 | Layer             | Location                                                                      | Role                                                                                                                |
 | ----------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Persistence       | `products/dashboards/backend/models/dashboard_widget.py`, `dashboard_tile.py` | Exactly one content FK per tile: insight \| text \| button_tile \| widget (DB CHECK)                                |
-| Backend runtime   | `products/dashboards/backend/widgets/<type>.py` + `widget_registry.py`        | Per-type validate/run; aggregator registry                                                                          |
+| Backend runtime   | `products/dashboards/backend/widgets/<type>.py` + `widget_specs/registry.py`  | Per-type `run_*`; manifest in `WIDGET_SPECS`                                                                        |
+| Config contract   | `products/dashboards/backend/widget_specs/`                                   | Pydantic SSOT → validation, OpenAPI serializers, catalog `config_schema` (codegen)                                  |
 | Backend access    | `products/dashboards/backend/widget_access.py`                                | `required_product_access` → RBAC check                                                                              |
-| Backend catalog   | `products/dashboards/backend/widget_catalog.py`                               | Labels, grouping, `config_schema_hints` for REST/MCP                                                                |
+| Backend catalog   | `products/dashboards/backend/widget_catalog.py`                               | Built from `WIDGET_SPECS` + `catalog_meta.py`; REST/MCP `config_schema` defaults                                    |
 | Data fetch        | `GET .../dashboards/:id/run_widgets?tile_ids=` in `dashboard.py`              | Batched per-tile results + per-tile errors (generic loop); emits **`dashboard_widget_delivery`** SLO per tile query |
 | Frontend dispatch | `widgets/registry.tsx`                                                        | `DASHBOARD_WIDGET_REGISTRY` → `Component` + `EditModal`                                                             |
 | Catalog / layout  | `frontend/widget_types/`                                                      | Add modal, defaults, headers, RBAC map, grid sizing                                                                 |
@@ -27,13 +28,13 @@ Dashboard
 
 ## Naming
 
-| Context                                      | Convention             | Example                                     |
-| -------------------------------------------- | ---------------------- | ------------------------------------------- |
-| Product widget dirs under `widgets/`         | `snake_case`           | `widgets/error_tracking/`                   |
-| Catalog keys / `widget_type` / registry keys | `snake_case`           | `error_tracking_list`                       |
-| Shared `widget_types/` modules               | `snake_case` filenames | `configSchemas.ts`, `widgetAvailability.ts` |
-| React component dirs under `components/`     | `PascalCase`           | `WidgetCard/`, `DashboardWidgetItem/`       |
-| MCP tool names                               | `kebab-case`           | `dashboard-widgets-run`                     |
+| Context                                      | Convention             | Example                                                                    |
+| -------------------------------------------- | ---------------------- | -------------------------------------------------------------------------- |
+| Product widget dirs under `widgets/`         | `snake_case`           | `widgets/error_tracking/`                                                  |
+| Catalog keys / `widget_type` / registry keys | `snake_case`           | `error_tracking_list`                                                      |
+| Shared `widget_types/` modules               | `snake_case` filenames | `widgetConfigSchemas.ts`, `widgetConfigShared.ts`, `widgetAvailability.ts` |
+| React component dirs under `components/`     | `PascalCase`           | `WidgetCard/`, `DashboardWidgetItem/`                                      |
+| MCP tool names                               | `kebab-case`           | `dashboard-widgets-run`                                                    |
 
 Colocate widget code in `widgets/<product>/` — do not scaffold empty `hooks/` or `logic/` dirs until kea is actually needed.
 
@@ -41,14 +42,74 @@ Colocate widget code in `widgets/<product>/` — do not scaffold empty `hooks/` 
 
 **Do not hand-maintain type lists in this skill.** Canonical set:
 
-- `EXPECTED_WIDGET_TYPES` / `WIDGET_REGISTRY` — `backend/widget_registry.py`
-- `WIDGET_CATALOG` — `backend/widget_catalog.py`
-- `DASHBOARD_WIDGET_CATALOG` — `frontend/widget_types/catalog.ts`
-- OpenAPI config serializers — `backend/api/widget_openapi_serializers.py`
+- `EXPECTED_WIDGET_TYPES` / `WIDGET_REGISTRY` — `backend/widget_registry.py` (re-exports `widget_specs/registry.py`)
+- `WIDGET_CATALOG` — `backend/widget_catalog.py` (derived from `WIDGET_SPECS`)
+- `DASHBOARD_WIDGET_TYPES` — `frontend/generated/widget-types.ts` (codegen from `widget_specs/configs.py`)
+- `DASHBOARD_WIDGET_CATALOG` — `frontend/widget_types/catalog.ts` (hand-written UI metadata)
+- OpenAPI config serializers — `backend/widget_specs/openapi.py` (derived from `WIDGET_SPECS`; re-exported from `api/widget_openapi_serializers.py`)
 
 CI: `test_run_widgets.py` (registry + catalog + OpenAPI serializer count), `registry.test.tsx` (FE catalog ↔ registry).
 
-Default pattern: copy `error_tracking_list` end-to-end (`frontend/widgets/error_tracking/`). Use `session_replay_list` when you need catalog `availability`, replay throttles, or session-recording RBAC.
+## Config contract (`widget_specs/`)
+
+**Single source of truth for `widget.config` shape** — backend Pydantic models drive runtime validation, REST/MCP OpenAPI, and frontend Zod codegen.
+
+```text
+widget_specs/configs.py          Pydantic *WidgetConfig per type (+ shared common.py)
+        │
+        ├─► validation.py        validate_widget_config() — used by run_* and API
+        ├─► pydantic_to_drf.py   auto-builds DRF serializers for spectacular
+        ├─► openapi.py           polymorphic batch-add / PATCH / catalog OpenAPI (auto from WIDGET_SPECS)
+        ├─► registry.py          WIDGET_SPECS manifest (config + catalog_meta + run_*)
+        └─► widget_catalog.py    config_schema = model defaults (for agents)
+
+hogli build:openapi
+        ├─► frontend/generated/api.schemas.ts
+        ├─► frontend/generated/widget-configs.zod.ts
+        ├─► frontend/generated/widget-config-schemas.ts   (build:widget-types; CONFIG_SCHEMA_EXPORTS)
+        ├─► frontend/generated/widget-types.ts
+        ├─► frontend/generated/widget-config-schema-roots.json
+        └─► services/mcp/...
+```
+
+| File                | Role                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `configs.py`        | Per-type Pydantic config models — **edit here first** for field changes                                                           |
+| `common.py`         | Shared `dateRange`, `widgetFilters`, `filterTestAccounts`                                                                         |
+| `catalog_meta.py`   | Labels, `group_id`, `availability_requirements` (not config fields)                                                               |
+| `validation.py`     | `validate_widget_config(widget_type, config)` — no imports from `run_*` (avoids cycles)                                           |
+| `registry.py`       | `WIDGET_SPECS` — lazy-imports `run_*` fns; `EXPECTED_WIDGET_TYPES`; `WidgetRegistryEntry` is `query_fn` + scopes + RBAC only      |
+| `widgets/config.py` | Query-time only — `resolve_filter_test_accounts(config, team)` (validation lives in Pydantic)                                     |
+| `openapi.py`        | Polymorphic OpenAPI for batch-add, catalog `config_schema`, dashboard PATCH — built from `WIDGET_SPECS` (no per-type hand wiring) |
+
+**Frontend config layering** (do not duplicate the full schema by hand):
+
+| File                                  | Role                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `generated/widget-configs.zod.ts`     | Codegen from OpenAPI — **do not edit**                                                               |
+| `generated/widget-config-schemas.ts`  | Generated re-exports from `widget-configs.zod.ts` + shared filter types (`hogli build:widget-types`) |
+| `widget_types/widgetConfigSchemas.ts` | One-line re-export of `generated/widget-config-schemas.ts` (stable import path)                      |
+| `widget_types/widgetConfigShared.ts`  | UI-only: date range select options, `resolveWidgetFilterTestAccounts`                                |
+| `widget_types/*WidgetFormSchema.ts`   | Modal form fields — `.pick()` / compose from generated schema                                        |
+| `widget_types/catalog.ts`             | Hand-written: labels, layouts, previews, `defaultConfig` via generated Zod                           |
+
+**Procedures:** config changes on shipped types → [managing-existing-widgets.md § Config schema migration](managing-existing-widgets.md#config-schema-migration-existing-tiles). New `widget_type` → [checklist-new-widget-type.md](checklist-new-widget-type.md). Copy spine defaults → [widget-intake.md § Defaults](widget-intake.md#defaults-and-inference).
+
+### Codegen & CI
+
+One command — no separate widget codegen step:
+
+```bash
+hogli build:openapi   # openapi-schema → build:widget-types → openapi-types → MCP
+```
+
+**Local dev:** Vite reads **committed** files under `products/dashboards/frontend/generated/` — no regen on `hogli up` / save. After `widget_specs/` or serializer changes, run `hogli build:openapi` and **commit** the generated diff. No pre-commit hook.
+
+**CI (`check-openapi-types` in `ci-backend.yml`):** runs the same `hogli build:openapi`, then diffs generated outputs. Same-repo PRs may auto-commit drift; fork PRs and unpushed fixes fail with “run `hogli build:openapi` locally”. Triggers on `products/**/backend/**` (incl. `widget_specs/`) and `products/*/frontend/generated/**`.
+
+**New `widget_type`:** add `CONFIG_SCHEMA_EXPORTS` in `bin/build-dashboard-widget-types.py` first — `build:widget-types` exits 1 without it.
+
+**Schema gen blocker:** `build:openapi-schema` uses `--fail-on-warn`. Enum naming collisions (e.g. `widget_type`) fail before any Zod emits — fix with `python manage.py find_enum_collisions` and `ENUM_NAME_OVERRIDES` in `posthog/settings/web.py` (`/improving-drf-endpoints`).
 
 ## Charts → use insight tiles, not widgets
 
@@ -67,22 +128,27 @@ Per-type add flow (ordered checklist): [checklist-new-widget-type.md](checklist-
 
 ## Backend registry entry shape
 
-Files: `products/dashboards/backend/widgets/<widget_type>.py` + `widget_registry.py`
+Files: `products/dashboards/backend/widgets/<widget_type>.py` + `widget_specs/registry.py`
 
 ```python
-# widgets/your_type.py — validate + run for one widget_type
-# widget_registry.py — aggregator only
-WIDGET_REGISTRY: dict[str, WidgetRegistryEntry] = {
-    "your_type": {
-        "validate_config": validate_your_type_config,
-        "query_fn": run_your_type_widget,
-        "required_scopes": ["your_product:read"],  # documentation only
-        "required_product_access": "your_product",  # RBAC gate via widget_access.py
-    },
-}
+# widgets/your_type.py — run_* only; validation via widget_specs/validation.py
+def run_your_type_widget(team, config, user=None, **kwargs) -> dict:
+    typed = validate_widget_config(YOUR_TYPE, config, team_id=team.pk)
+    ...
+
+# widget_specs/registry.py — WIDGET_SPECS manifest (lazy-imports run_*)
+WIDGET_SPECS[YOUR_TYPE] = WidgetSpec(
+    widget_type=YOUR_TYPE,
+    config_model=YourWidgetConfig,
+    catalog=WIDGET_CATALOG_META[YOUR_TYPE],
+    query_fn=run_your_type_widget,
+    required_scopes=("your_product:read",),
+    required_product_access="your_product",
+)
 ```
 
-- `validate_<type>_config` / `run_<type>_widget` live in `widgets/<widget_type>.py` — call the **same** query runner the standalone product uses
+- Config validation is **Pydantic-only** — no per-type `validate_<type>_config` functions
+- `run_<type>_widget` lives in `widgets/<widget_type>.py` — call the **same** query runner the standalone product uses
 - Registry wiring checklist: [checklist-new-widget-type.md §1–2](checklist-new-widget-type.md)
 - Product RBAC: [permissions-and-sharing.md § Product RBAC](permissions-and-sharing.md#product-rbac)
 
@@ -138,6 +204,7 @@ Import `Component` / `EditModal` directly in `registry.tsx` (no `React.lazy`). E
 
 ## CI type-safety nets
 
+- **OpenAPI drift:** `check-openapi-types` regens via `hogli build:openapi` and enforces committed `products/*/frontend/generated/**` (+ MCP generated) — see [§ Codegen & CI](#codegen--ci)
 - BE: `EXPECTED_WIDGET_TYPES == WIDGET_REGISTRY.keys()` and `WIDGET_CATALOG` keys match
 - BE: OpenAPI polymorphic config serializer count matches registry (`test_run_widgets.py`)
 - FE: `DASHBOARD_WIDGET_REGISTRY satisfies Record<DashboardWidgetCatalogKey, …>`
@@ -146,14 +213,19 @@ Import `Component` / `EditModal` directly in `registry.tsx` (no `React.lazy`). E
 
 ## Footguns
 
-| Mistake                                                     | Fix                                                                                                                                                                    |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nested per-type widget config serializer on dashboard PATCH | Keep tile `config` as `JSONField` on serializers — typed OpenAPI serializers belong in `widget_openapi_serializers.py` only                                            |
-| Registry entry without catalog entry                        | Catalog drives add modal, layouts, headers, previews — registry alone is not enough                                                                                    |
-| Reused `widget_type` for a new variant                      | Each variant needs its own catalog key + full BE/FE stack; share `groupId` only                                                                                        |
-| `gridChildren` used for widget body                         | RGL resize handles only — content goes in composed `WidgetCardBody`                                                                                                    |
-| Config API error parsing in `utils.ts`                      | Per-type **`parseConfigApiError`** on `DASHBOARD_WIDGET_REGISTRY` entry                                                                                                |
-| Export vs public/shared confused                            | Export hides widget tiles; public/shared render **`WidgetCardSharedPlaceholderBody`** without `run_widgets` — [permissions-and-sharing.md](permissions-and-sharing.md) |
+| Mistake                                                     | Fix                                                                                                                                                                                           |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nested per-type widget config serializer on dashboard PATCH | Keep tile `config` as `JSONField` on runtime serializers — typed OpenAPI lives in `widget_specs/openapi.py` (`PatchedDashboardOpenApiSerializer`) only                                        |
+| Hand-writing FE Zod config schemas                          | `widget-configs.zod.ts` + `widget-config-schemas.ts` from codegen; add `CONFIG_SCHEMA_EXPORTS` in `bin/build-dashboard-widget-types.py` for new types; form schemas in `*WidgetFormSchema.ts` |
+| Importing shared `posthog.schema` models into widget config | Prefer local Pydantic models in `configs.py` (e.g. `WidgetAssigneeFilter`) — avoids OpenAPI component name collisions in spectacular                                                          |
+| Duplicating catalog `config_schema` by hand                 | BE catalog derives from Pydantic defaults; agents read `config_schema` not `config_schema_hints`                                                                                              |
+| Registry entry without catalog entry                        | Catalog drives add modal, layouts, headers, previews — registry alone is not enough                                                                                                           |
+| Reused `widget_type` for a new variant                      | Each variant needs its own catalog key + full BE/FE stack; share `groupId` only                                                                                                               |
+| `gridChildren` used for widget body                         | RGL resize handles only — content goes in composed `WidgetCardBody`                                                                                                                           |
+| Config API error parsing in `utils.ts`                      | Per-type **`parseConfigApiError`** on `DASHBOARD_WIDGET_REGISTRY` entry                                                                                                                       |
+| Export vs public/shared confused                            | Export hides widget tiles; public/shared render **`WidgetCardSharedPlaceholderBody`** without `run_widgets` — [permissions-and-sharing.md](permissions-and-sharing.md)                        |
+| Editing generated Zod/TS without regen                      | Run `hogli build:openapi`, commit `products/dashboards/frontend/generated/*` — CI `check-openapi-types` diffs and fails or auto-commits                                                       |
+| `hogli build:openapi-schema` fails on warnings              | `--fail-on-warn` — use `find_enum_collisions` + `ENUM_NAME_OVERRIDES`; see [§ Codegen & CI](#codegen--ci)                                                                                     |
 
 Easy-to-miss paths when adding a type: `backend/widget_layouts.py` (batch-add placement), `posthog/models/resource_transfer/visitors/dashboard_widget.py` (cross-project copy), `posthog/api/test/test_sharing.py` (shared payload).
 
@@ -202,4 +274,4 @@ Cross-project transfer, cross-dashboard copy/move, and dashboard duplication all
 
 ## Reference implementation
 
-Mirror `products/dashboards/frontend/widgets/error_tracking/` for end-to-end patterns.
+Mirror `products/dashboards/frontend/widgets/error_tracking/` (`error_tracking_list`). Replay pattern: `widgets/session_replay/` — see [widget-intake.md § Defaults](widget-intake.md#defaults-and-inference).

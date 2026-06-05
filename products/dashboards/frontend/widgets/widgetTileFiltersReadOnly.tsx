@@ -12,11 +12,8 @@ import {
 import { LabelIndicator, StatusIndicator } from 'products/error_tracking/frontend/components/Indicators'
 import type { ErrorTrackingStatusSelectValue } from 'products/error_tracking/frontend/components/IssueFilters/Status'
 
-import {
-    WIDGET_DATE_RANGE_SELECT_OPTIONS,
-    type WidgetDateFromValue,
-    type WidgetFilterConfigRecord,
-} from '../widget_types/configSchemas'
+import type { WidgetFilterConfigRecord } from '../widget_types/widgetConfigSchemas'
+import { WIDGET_DATE_RANGE_SELECT_OPTIONS, type WidgetDateFromValue } from '../widget_types/widgetConfigShared'
 
 export function isWidgetTileFiltersReadOnly(
     onUpdateConfig?: (config: Record<string, unknown>) => void | Promise<void>

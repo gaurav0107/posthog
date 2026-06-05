@@ -2,13 +2,13 @@ import { z } from 'zod'
 
 import { ApiError } from 'lib/api-error'
 
+import { sessionReplayWidgetFormSchema } from '../../widget_types/sessionReplayWidgetFormSchema'
 import {
     sessionReplayWidgetConfigSchema,
-    sessionReplayWidgetFormSchema,
     type SessionReplayWidgetConfig,
     type StoredWidgetFilter,
-    type WidgetDateFromValue,
-} from '../../widget_types/configSchemas'
+} from '../../widget_types/widgetConfigSchemas'
+import type { WidgetDateFromValue } from '../../widget_types/widgetConfigShared'
 import { fieldErrorsFromZodError, parseWidgetConfig } from '../widgetConfigValidation'
 type SessionReplayWidgetFormField = keyof z.infer<typeof sessionReplayWidgetFormSchema>
 
@@ -77,7 +77,13 @@ export function validateSessionReplayWidgetConfigInput(input: {
 
     return {
         success: true,
-        config: buildSessionReplayWidgetConfig(parsed.data, input.baseConfig),
+        config: buildSessionReplayWidgetConfig(
+            {
+                ...parsed.data,
+                orderDirection: input.orderDirection as SessionReplayWidgetConfig['orderDirection'],
+            },
+            input.baseConfig
+        ),
     }
 }
 

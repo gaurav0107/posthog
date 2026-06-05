@@ -3,12 +3,14 @@ import { z } from 'zod'
 import { ApiError } from 'lib/api-error'
 
 import {
-    errorTrackingWidgetConfigSchema,
     errorTrackingWidgetFormSchema,
-    type ErrorTrackingWidgetConfig,
     type ErrorTrackingWidgetFormStatus,
-} from '../../widget_types/configSchemas'
-import type { StoredWidgetFilter } from '../../widget_types/configSchemas'
+} from '../../widget_types/errorTrackingWidgetFormSchema'
+import {
+    errorTrackingWidgetConfigSchema,
+    type ErrorTrackingWidgetConfig,
+    type StoredWidgetFilter,
+} from '../../widget_types/widgetConfigSchemas'
 import { fieldErrorsFromZodError, parseWidgetConfig, type WidgetListFormInput } from '../widgetConfigValidation'
 type ErrorTrackingWidgetFormField = keyof z.infer<typeof errorTrackingWidgetFormSchema>
 

@@ -3,7 +3,8 @@ import { actions, connect, defaults, kea, listeners, path, props, reducers, sele
 import { filterTestAccountsDefaultsLogic } from 'scenes/settings/environment/filterTestAccountDefaultsLogic'
 
 import { isWidgetConfigValidationError } from '../../utils'
-import { resolveWidgetFilterTestAccounts, type SessionReplayWidgetConfig } from '../../widget_types/configSchemas'
+import type { SessionReplayWidgetConfig } from '../../widget_types/widgetConfigSchemas'
+import { resolveWidgetFilterTestAccounts } from '../../widget_types/widgetConfigShared'
 import {
     widgetEditModalFilterTestAccountsActions,
     widgetEditModalListFieldActions,

@@ -7,7 +7,7 @@ import { quickFiltersLogic } from 'lib/components/QuickFilters/quickFiltersLogic
 
 import type { QuickFilter } from '~/types'
 
-import type { WidgetFilterConfigRecord } from '../widget_types/configSchemas'
+import type { WidgetFilterConfigRecord } from '../widget_types/widgetConfigSchemas'
 import { errorTrackingWidgetFiltersSetup } from './widgetTileFiltersHooks'
 
 export function buildWidgetFilterChipEntries(

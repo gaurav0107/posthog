@@ -474,6 +474,9 @@ build:
         cmd: cd services/mcp && npx tsx scripts/generate-tool-schema.ts && pnpm exec oxfmt
             schema/tool-inputs.json
         description: Generate MCP tool-inputs.json schema from Zod definitions
+    build:widget-types:
+        bin_script: build-dashboard-widget-types.py
+        description: Generate dashboard widget type constants for the frontend
     build:openapi-types:
         cmd: pnpm --filter=@posthog/frontend run openapi:types
         description: Generate TypeScript API types from the backend OpenAPI schema
@@ -493,6 +496,7 @@ build:
     build:openapi:
         steps:
             - build:openapi-schema
+            - build:widget-types
             - build:openapi-types
             - build:openapi-mcp-types
             - build:openapi-mcp

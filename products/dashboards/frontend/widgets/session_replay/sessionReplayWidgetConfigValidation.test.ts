@@ -1,6 +1,6 @@
 import { ApiError } from 'lib/api-error'
 
-import { sessionReplayWidgetConfigSchema } from '../../widget_types/configSchemas'
+import { sessionReplayWidgetConfigSchema } from '../../widget_types/widgetConfigSchemas'
 import {
     parseSessionReplayWidgetConfigApiError,
     patchSessionReplayWidgetFilterFields,

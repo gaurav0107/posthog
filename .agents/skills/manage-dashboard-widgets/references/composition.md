@@ -217,12 +217,13 @@ References: `EditErrorTrackingWidgetModal.tsx`, `EditSessionReplayWidgetModal.ts
 
 **`widgetFilters`** on config (persisted property filter selections). Edit modal = test accounts + limit + sort. Tile bar = date + type pickers + property filters.
 
-| Layer               | Path                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| Zod                 | `configSchemas.ts`                                                                                      |
-| FE helpers          | `widgetFilters.ts`                                                                                      |
-| BE validate + HogQL | `backend/widgets/widget_filters.py` — generic `validate_widget_filters` + `build_*_from_widget_filters` |
-| Tile bar            | `*WidgetTileFilters.tsx`, `WidgetPropertyFiltersSection` (direct `config.widgetFilters` read/write)     |
+| Layer               | Path                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Zod (generated)     | `widget-configs.zod.ts` → `widget-config-schemas.ts` → `widget_types/widgetConfigSchemas.ts` (re-export) |
+| Zod (form/modal)    | `*WidgetFormSchema.ts`, `widgetConfigShared.ts`                                                          |
+| FE helpers          | `widgetFilters.ts`                                                                                       |
+| BE validate + HogQL | `backend/widgets/widget_filters.py` — generic `validate_widget_filters` + `build_*_from_widget_filters`  |
+| Tile bar            | `*WidgetTileFilters.tsx`, `WidgetPropertyFiltersSection` (direct `config.widgetFilters` read/write)      |
 
 `DashboardWidgetItem` mounts registry `TileFilters`; `canEditDashboard` gates edit vs read-only bar (`DASHBOARD_WIDGET_TILE_FILTERS_READONLY_REASON` in `constants.ts`). Not coupled to the dashboard quick-filter bar.
 
@@ -237,7 +238,7 @@ References: `EditErrorTrackingWidgetModal.tsx`, `EditSessionReplayWidgetModal.ts
 
 ### Config validation
 
-- Per-type config schema in `configSchemas.ts`; list widgets export a form schema via `widgetListFormSchema(orderBySchema)` (or a type-specific form schema extending the shared list fields)
+- Per-type persisted config from generated Zod in `widgetConfigSchemas.ts`; modal form schema in `*WidgetFormSchema.ts` (compose from generated fields + `widgetConfigShared.ts`)
 - Per-type `*WidgetConfigValidation.ts` wraps shared helpers from `widgets/widgetConfigValidation.ts`
 - Register **`parseConfigApiError`** on the `DASHBOARD_WIDGET_REGISTRY` entry (dispatched via `parseDashboardWidgetConfigApiError` in `registry.tsx` → `updateDashboardWidgetTile` in `utils.ts`)
 

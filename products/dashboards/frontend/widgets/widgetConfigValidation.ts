@@ -8,7 +8,7 @@ import {
     widgetFilterEntrySchema,
     type StoredWidgetFilter,
     type WidgetFilterConfigRecord,
-} from '../widget_types/configSchemas'
+} from '../widget_types/widgetConfigSchemas'
 
 /** Converts persisted widget `config.widgetFilters` into a HogQL/universal filter group. */
 export function buildFilterGroupFromWidgetFilters(

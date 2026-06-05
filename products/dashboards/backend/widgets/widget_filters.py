@@ -2,56 +2,24 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any, NotRequired, TypedDict, cast
 
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from posthog.schema import PropertyGroupFilter, PropertyOperator
 
-from products.dashboards.backend.widgets.widget_config_types import (
-    WidgetFilterConfig,
-    WidgetFilterConfigEntry,
-    WidgetListConfigInputBase,
-)
-
 WIDGET_FILTER_OPERATORS = frozenset(operator.value for operator in PropertyOperator)
 
-# Documented in widget_catalog config_schema_hints and OpenAPI widget config serializers.
-WIDGET_FILTERS_CATALOG_HINT: dict[str, Any] = {
-    "type": "object",
-    "optional": True,
-    "description": (
-        "Widget filter selections keyed by filter id. Each key must match the entry's filterId. "
-        "Configure filters in the product UI first, then copy filter id, option id, and property name here."
-    ),
-    "entry": {
-        "filterId": {
-            "type": "string",
-            "required": True,
-            "description": "Filter UUID; must equal the object key.",
-        },
-        "propertyName": {
-            "type": "string",
-            "required": True,
-            "description": "Event property key applied by this filter (for example $environment).",
-        },
-        "optionId": {
-            "type": "string",
-            "required": True,
-            "description": "Selected option id from the filter definition.",
-        },
-        "operator": {
-            "type": "string",
-            "required": True,
-            "description": "Property filter operator (for example exact, is_not, icontains).",
-        },
-        "value": {
-            "type": "string|array|null",
-            "optional": True,
-            "description": "Filter value as a string, list of strings, or null.",
-        },
-    },
-}
+
+class WidgetFilterConfigEntry(TypedDict):
+    filterId: str
+    propertyName: str
+    optionId: str
+    operator: str
+    value: NotRequired[str | list[str] | None]
+
+
+WidgetFilterConfig = dict[str, WidgetFilterConfigEntry]
 
 
 def _parse_widget_filter_value(value: object) -> str | list[str] | None:
@@ -105,15 +73,16 @@ def _parse_widget_filter_entry(filter_id: str, entry: object) -> WidgetFilterCon
     return parsed
 
 
-def validate_widget_filters(config: WidgetListConfigInputBase) -> WidgetFilterConfig | None:
+def validate_widget_filters(config: dict[str, object]) -> WidgetFilterConfig | None:
     raw = config.get("widgetFilters")
     if raw is None:
         return None
     if not isinstance(raw, dict):
         raise DRFValidationError({"config": "widgetFilters must be an object."})
 
+    raw_dict = cast(dict[str, object], raw)
     validated: WidgetFilterConfig = {
-        filter_id: _parse_widget_filter_entry(filter_id, entry) for filter_id, entry in raw.items()
+        filter_id: _parse_widget_filter_entry(filter_id, entry) for filter_id, entry in raw_dict.items()
     }
     return validated or None
 

@@ -374,29 +374,14 @@ const dashboardUpdate = (): ToolBase<typeof DashboardUpdateSchema, WithPostHogUr
         if (params.pinned !== undefined) {
             body['pinned'] = params.pinned
         }
-        if (params.breakdown_colors !== undefined) {
-            body['breakdown_colors'] = params.breakdown_colors
-        }
-        if (params.data_color_theme_id !== undefined) {
-            body['data_color_theme_id'] = params.data_color_theme_id
-        }
         if (params.tags !== undefined) {
             body['tags'] = params.tags
         }
         if (params.restriction_level !== undefined) {
             body['restriction_level'] = params.restriction_level
         }
-        if (params.quick_filter_ids !== undefined) {
-            body['quick_filter_ids'] = params.quick_filter_ids
-        }
-        if (params.use_template !== undefined) {
-            body['use_template'] = params.use_template
-        }
-        if (params.use_dashboard !== undefined) {
-            body['use_dashboard'] = params.use_dashboard
-        }
-        if (params.delete_insights !== undefined) {
-            body['delete_insights'] = params.delete_insights
+        if (params.tiles !== undefined) {
+            body['tiles'] = params.tiles
         }
         const result = await context.api.request<Schemas.Dashboard>({
             method: 'PATCH',

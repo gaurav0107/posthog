@@ -6,7 +6,8 @@ import { teamLogic } from 'scenes/teamLogic'
 import { exceptionIngestionLogic } from 'products/error_tracking/frontend/components/SetupPrompt/exceptionIngestionLogic'
 
 import { isWidgetConfigValidationError } from '../../utils'
-import { resolveWidgetFilterTestAccounts, type ErrorTrackingWidgetConfig } from '../../widget_types/configSchemas'
+import type { ErrorTrackingWidgetConfig } from '../../widget_types/widgetConfigSchemas'
+import { resolveWidgetFilterTestAccounts } from '../../widget_types/widgetConfigShared'
 import {
     widgetEditModalFilterTestAccountsActions,
     widgetEditModalListFieldActions,

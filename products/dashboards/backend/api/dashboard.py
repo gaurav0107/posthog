@@ -88,6 +88,8 @@ from products.dashboards.backend.api.widget_openapi_serializers import (
     WIDGET_BATCH_ADD_OPENAPI_HELP,
     AddDashboardWidgetRequestOpenApi,
     DashboardWidgetConfigField,
+    PatchedDashboardOpenApiSerializer,
+    WidgetCatalogResponseSerializer,
 )
 from products.dashboards.backend.constants import DASHBOARD_GRID_COLUMN_COUNT, MAX_WIDGETS_BATCH_SIZE
 from products.dashboards.backend.feature_flags import dashboard_widgets_enabled
@@ -167,7 +169,7 @@ RUN_WIDGETS_QUERY_CONCURRENCY = 4
 WIDGET_TYPE_API_HELP = (
     "Widget type identifier. Supported values: "
     + ", ".join(sorted(EXPECTED_WIDGET_TYPES))
-    + ". Use dashboard-widget-catalog-list for config_schema_hints per type."
+    + ". Use dashboard-widget-catalog-list for per-type config_schema documentation."
 )
 
 
@@ -517,7 +519,7 @@ class DashboardWidgetCoreRequestSerializer(serializers.Serializer):
         required=False,
         help_text=(
             "Widget-specific configuration. Shape depends on widget_type; "
-            "see dashboard-widget-catalog-list for config_schema_hints. "
+            "see dashboard-widget-catalog-list for per-type config_schema documentation. "
             f"Supported types: {', '.join(sorted(EXPECTED_WIDGET_TYPES))}."
         ),
     )
@@ -539,7 +541,7 @@ class AddDashboardWidgetRequestSerializer(DashboardWidgetCoreRequestSerializer):
     config = DashboardWidgetConfigField(
         help_text=(
             "Widget-specific configuration. Shape depends on widget_type; "
-            "see dashboard-widget-catalog-list for config_schema_hints. "
+            "see dashboard-widget-catalog-list for per-type config_schema documentation. "
             f"Supported types: {', '.join(sorted(EXPECTED_WIDGET_TYPES))}."
         ),
     )
@@ -584,29 +586,6 @@ class AddDashboardWidgetsBatchRequestOpenApiSerializer(serializers.Serializer):
         min_length=1,
         max_length=MAX_WIDGETS_BATCH_SIZE,
         help_text=f"{WIDGET_BATCH_ADD_OPENAPI_HELP} (1–{MAX_WIDGETS_BATCH_SIZE} per request).",
-    )
-
-
-class WidgetCatalogEntrySerializer(serializers.Serializer):
-    widget_type = serializers.CharField(help_text="Stable widget type identifier used in API requests.")
-    group_id = serializers.CharField(help_text="Product area key for grouping related widget variants.")
-    group_label = serializers.CharField(help_text="Human-readable product area label.")
-    label = serializers.CharField(help_text="Widget variant label within the product area.")  # type: ignore[assignment]
-    description = serializers.CharField(help_text="Short description of what the widget shows.")
-    config_schema_hints = serializers.JSONField(
-        help_text="JSON schema hints for config fields (types, choices, bounds). Not a strict validator.",
-    )
-    required_product_access = serializers.CharField(
-        required=False,
-        allow_null=True,
-        help_text="Product access resource required to view or run this widget, if any.",
-    )
-
-
-class WidgetCatalogResponseSerializer(serializers.Serializer):
-    results = WidgetCatalogEntrySerializer(
-        many=True,
-        help_text="Registered dashboard widget types available when dashboard-widgets is enabled.",
     )
 
 
@@ -1849,6 +1828,7 @@ class DashboardSerializer(DashboardMetadataSerializer):
             ),
         ],
     ),
+    partial_update=extend_schema(request=PatchedDashboardOpenApiSerializer),
 )
 class DashboardsViewSet(
     TeamAndOrgViewSetMixin,
@@ -2785,7 +2765,7 @@ class DashboardsViewSet(
     @extend_schema(responses={200: WidgetCatalogResponseSerializer})
     @action(methods=["GET"], detail=False, required_scopes=["dashboard:read"])
     def widget_catalog(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """List registered dashboard widget types and config hints for agents."""
+        """List registered dashboard widget types and per-type config_schema documentation for agents."""
         return Response({"results": get_widget_catalog_entries()})
 
     @extend_schema(

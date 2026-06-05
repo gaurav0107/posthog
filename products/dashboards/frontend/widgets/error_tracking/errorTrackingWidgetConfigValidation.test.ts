@@ -2,7 +2,7 @@ import { ApiError } from 'lib/api-error'
 
 import { PropertyOperator } from '~/types'
 
-import { errorTrackingWidgetConfigSchema } from '../../widget_types/configSchemas'
+import { errorTrackingWidgetConfigSchema } from '../../widget_types/widgetConfigSchemas'
 import {
     parseErrorTrackingWidgetConfigApiError,
     patchErrorTrackingWidgetFilterFields,

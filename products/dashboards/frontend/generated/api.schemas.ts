@@ -343,30 +343,318 @@ export interface DashboardCollaboratorApi {
     user_uuid: string
 }
 
-export type PatchedDashboardApiFilters = { [key: string]: unknown }
+/**
+ * * `error_tracking_list` - error_tracking_list
+ * `session_replay_list` - session_replay_list
+ */
+export type DashboardPatchWidgetOpenApiWidgetTypeEnumApi =
+    (typeof DashboardPatchWidgetOpenApiWidgetTypeEnumApi)[keyof typeof DashboardPatchWidgetOpenApiWidgetTypeEnumApi]
+
+export const DashboardPatchWidgetOpenApiWidgetTypeEnumApi = {
+    ErrorTrackingList: 'error_tracking_list',
+    SessionReplayList: 'session_replay_list',
+} as const
+
+/**
+ * * `-14d` - -14d
+ * `-1h` - -1h
+ * `-24h` - -24h
+ * `-30d` - -30d
+ * `-3h` - -3h
+ * `-7d` - -7d
+ * `-90d` - -90d
+ */
+export type DateFromEnumApi = (typeof DateFromEnumApi)[keyof typeof DateFromEnumApi]
+
+export const DateFromEnumApi = {
+    '14d': '-14d',
+    '1h': '-1h',
+    '24h': '-24h',
+    '30d': '-30d',
+    '3h': '-3h',
+    '7d': '-7d',
+    '90d': '-90d',
+} as const
+
+export interface WidgetDateRangeApi {
+    date_from?: DateFromEnumApi | null
+}
+
+/**
+ * * `between` - between
+ * `exact` - exact
+ * `flag_evaluates_to` - flag_evaluates_to
+ * `gt` - gt
+ * `gte` - gte
+ * `icontains` - icontains
+ * `icontains_multi` - icontains_multi
+ * `in` - in
+ * `is_cleaned_path_exact` - is_cleaned_path_exact
+ * `is_date_after` - is_date_after
+ * `is_date_before` - is_date_before
+ * `is_date_exact` - is_date_exact
+ * `is_not` - is_not
+ * `is_not_set` - is_not_set
+ * `is_set` - is_set
+ * `lt` - lt
+ * `lte` - lte
+ * `max` - max
+ * `min` - min
+ * `not_between` - not_between
+ * `not_icontains` - not_icontains
+ * `not_icontains_multi` - not_icontains_multi
+ * `not_in` - not_in
+ * `not_regex` - not_regex
+ * `regex` - regex
+ * `semver_caret` - semver_caret
+ * `semver_eq` - semver_eq
+ * `semver_gt` - semver_gt
+ * `semver_gte` - semver_gte
+ * `semver_lt` - semver_lt
+ * `semver_lte` - semver_lte
+ * `semver_neq` - semver_neq
+ * `semver_tilde` - semver_tilde
+ * `semver_wildcard` - semver_wildcard
+ */
+export type WidgetFilterEntryOperatorEnumApi =
+    (typeof WidgetFilterEntryOperatorEnumApi)[keyof typeof WidgetFilterEntryOperatorEnumApi]
+
+export const WidgetFilterEntryOperatorEnumApi = {
+    Between: 'between',
+    Exact: 'exact',
+    FlagEvaluatesTo: 'flag_evaluates_to',
+    Gt: 'gt',
+    Gte: 'gte',
+    Icontains: 'icontains',
+    IcontainsMulti: 'icontains_multi',
+    In: 'in',
+    IsCleanedPathExact: 'is_cleaned_path_exact',
+    IsDateAfter: 'is_date_after',
+    IsDateBefore: 'is_date_before',
+    IsDateExact: 'is_date_exact',
+    IsNot: 'is_not',
+    IsNotSet: 'is_not_set',
+    IsSet: 'is_set',
+    Lt: 'lt',
+    Lte: 'lte',
+    Max: 'max',
+    Min: 'min',
+    NotBetween: 'not_between',
+    NotIcontains: 'not_icontains',
+    NotIcontainsMulti: 'not_icontains_multi',
+    NotIn: 'not_in',
+    NotRegex: 'not_regex',
+    Regex: 'regex',
+    SemverCaret: 'semver_caret',
+    SemverEq: 'semver_eq',
+    SemverGt: 'semver_gt',
+    SemverGte: 'semver_gte',
+    SemverLt: 'semver_lt',
+    SemverLte: 'semver_lte',
+    SemverNeq: 'semver_neq',
+    SemverTilde: 'semver_tilde',
+    SemverWildcard: 'semver_wildcard',
+} as const
+
+export interface WidgetFilterEntryApi {
+    filterId: string
+    propertyName: string
+    optionId: string
+    operator: WidgetFilterEntryOperatorEnumApi
+    value?: string | string[] | null
+}
+
+/**
+ * * `last_seen` - last_seen
+ * `first_seen` - first_seen
+ * `occurrences` - occurrences
+ * `users` - users
+ * `sessions` - sessions
+ */
+export type ErrorTrackingIssueOrderByEnumApi =
+    (typeof ErrorTrackingIssueOrderByEnumApi)[keyof typeof ErrorTrackingIssueOrderByEnumApi]
+
+export const ErrorTrackingIssueOrderByEnumApi = {
+    LastSeen: 'last_seen',
+    FirstSeen: 'first_seen',
+    Occurrences: 'occurrences',
+    Users: 'users',
+    Sessions: 'sessions',
+} as const
+
+/**
+ * * `ASC` - ASC
+ * `DESC` - DESC
+ */
+export type OrderDirectionEnumApi = (typeof OrderDirectionEnumApi)[keyof typeof OrderDirectionEnumApi]
+
+export const OrderDirectionEnumApi = {
+    Asc: 'ASC',
+    Desc: 'DESC',
+} as const
+
+/**
+ * * `archived` - archived
+ * `active` - active
+ * `resolved` - resolved
+ * `pending_release` - pending_release
+ * `suppressed` - suppressed
+ * `all` - all
+ */
+export type ErrorTrackingIssueStatusEnumApi =
+    (typeof ErrorTrackingIssueStatusEnumApi)[keyof typeof ErrorTrackingIssueStatusEnumApi]
+
+export const ErrorTrackingIssueStatusEnumApi = {
+    Archived: 'archived',
+    Active: 'active',
+    Resolved: 'resolved',
+    PendingRelease: 'pending_release',
+    Suppressed: 'suppressed',
+    All: 'all',
+} as const
+
+/**
+ * * `user` - user
+ * `role` - role
+ */
+export type AssigneeTypeEnumApi = (typeof AssigneeTypeEnumApi)[keyof typeof AssigneeTypeEnumApi]
+
+export const AssigneeTypeEnumApi = {
+    User: 'user',
+    Role: 'role',
+} as const
+
+export interface WidgetAssigneeFilterApi {
+    id: unknown
+    type: AssigneeTypeEnumApi
+}
 
 /**
  * @nullable
  */
-export type PatchedDashboardApiVariables = { [key: string]: unknown } | null
+export type ErrorTrackingListWidgetConfigApiWidgetFilters = { [key: string]: WidgetFilterEntryApi } | null
+
+export interface ErrorTrackingListWidgetConfigApi {
+    dateRange?: WidgetDateRangeApi | null
+    /** @nullable */
+    filterTestAccounts?: boolean | null
+    /** @nullable */
+    widgetFilters?: ErrorTrackingListWidgetConfigApiWidgetFilters
+    /**
+     * Maximum number of issues to return.
+     * @minimum 1
+     * @maximum 25
+     */
+    limit?: number
+    /** Issue ranking column.
+
+  * `first_seen` - first_seen
+  * `last_seen` - last_seen
+  * `occurrences` - occurrences
+  * `sessions` - sessions
+  * `users` - users */
+    orderBy?: ErrorTrackingIssueOrderByEnumApi
+    /** Sort direction for orderBy.
+
+  * `ASC` - ASC
+  * `DESC` - DESC */
+    orderDirection?: OrderDirectionEnumApi
+    /** Issue status filter.
+
+  * `active` - active
+  * `all` - all
+  * `archived` - archived
+  * `pending_release` - pending_release
+  * `resolved` - resolved
+  * `suppressed` - suppressed */
+    status?: ErrorTrackingIssueStatusEnumApi
+    /** Filter by assignee ({type: user|role, id}). Omit for any assignee. */
+    assignee?: WidgetAssigneeFilterApi | null
+}
+
+/**
+ * * `activity_score` - activity_score
+ * `click_count` - click_count
+ * `console_error_count` - console_error_count
+ * `duration` - duration
+ * `recording_duration` - recording_duration
+ * `start_time` - start_time
+ */
+export type SessionReplayListWidgetConfigOrderByEnumApi =
+    (typeof SessionReplayListWidgetConfigOrderByEnumApi)[keyof typeof SessionReplayListWidgetConfigOrderByEnumApi]
+
+export const SessionReplayListWidgetConfigOrderByEnumApi = {
+    ActivityScore: 'activity_score',
+    ClickCount: 'click_count',
+    ConsoleErrorCount: 'console_error_count',
+    Duration: 'duration',
+    RecordingDuration: 'recording_duration',
+    StartTime: 'start_time',
+} as const
 
 /**
  * @nullable
  */
-export type PatchedDashboardApiPersistedFilters = { [key: string]: unknown } | null
+export type SessionReplayListWidgetConfigApiWidgetFilters = { [key: string]: WidgetFilterEntryApi } | null
 
-/**
- * @nullable
- */
-export type PatchedDashboardApiPersistedVariables = { [key: string]: unknown } | null
+export interface SessionReplayListWidgetConfigApi {
+    dateRange?: WidgetDateRangeApi | null
+    /** @nullable */
+    filterTestAccounts?: boolean | null
+    /** @nullable */
+    widgetFilters?: SessionReplayListWidgetConfigApiWidgetFilters
+    /**
+     * Maximum number of recordings to return.
+     * @minimum 1
+     * @maximum 25
+     */
+    limit?: number
+    /** Recording ranking column.
 
-export type PatchedDashboardApiTilesItem = { [key: string]: unknown }
+  * `activity_score` - activity_score
+  * `click_count` - click_count
+  * `console_error_count` - console_error_count
+  * `duration` - duration
+  * `recording_duration` - recording_duration
+  * `start_time` - start_time */
+    orderBy?: SessionReplayListWidgetConfigOrderByEnumApi
+    /** Sort direction for orderBy.
 
-/**
- * Serializer mixin that handles tags for objects.
- */
-export interface PatchedDashboardApi {
-    readonly id?: number
+  * `ASC` - ASC
+  * `DESC` - DESC */
+    orderDirection?: OrderDirectionEnumApi
+}
+
+export type DashboardWidgetConfigApi = ErrorTrackingListWidgetConfigApi | SessionReplayListWidgetConfigApi
+
+export interface DashboardPatchWidgetOpenApiApi {
+    /** Existing widget row ID when updating a widget tile via dashboard PATCH. */
+    id?: string
+    /** Widget type identifier (cannot be changed on update).
+
+  * `error_tracking_list` - error_tracking_list
+  * `session_replay_list` - session_replay_list */
+    widget_type?: DashboardPatchWidgetOpenApiWidgetTypeEnumApi
+    /** Widget-specific configuration. Shape depends on the tile's widget_type. */
+    config?: DashboardWidgetConfigApi
+    /**
+     * Optional custom display name for the widget tile.
+     * @maxLength 400
+     * @nullable
+     */
+    name?: string | null
+    /** Optional markdown description shown when show_description is enabled. */
+    description?: string
+}
+
+export interface DashboardPatchTileOpenApiApi {
+    /** Dashboard tile ID to update. */
+    id?: number
+    /** Nested widget row updates. */
+    widget?: DashboardPatchWidgetOpenApiApi
+}
+
+export interface PatchedPatchedDashboardOpenApiApi {
     /**
      * @maxLength 400
      * @nullable
@@ -374,59 +662,10 @@ export interface PatchedDashboardApi {
     name?: string | null
     description?: string
     pinned?: boolean
-    readonly created_at?: string
-    readonly created_by?: UserBasicApi
-    /** @nullable */
-    last_accessed_at?: string | null
-    /** @nullable */
-    readonly last_viewed_at?: string | null
-    readonly is_shared?: boolean
-    deleted?: boolean
-    readonly creation_mode?: CreationModeEnumApi
-    readonly filters?: PatchedDashboardApiFilters
-    /** @nullable */
-    readonly variables?: PatchedDashboardApiVariables
-    /** Custom color mapping for breakdown values. */
-    breakdown_colors?: unknown
-    /**
-     * ID of the color theme used for chart visualizations.
-     * @nullable
-     */
-    data_color_theme_id?: number | null
-    tags?: unknown[]
-    restriction_level?: RestrictionLevelEnumApi
-    readonly effective_restriction_level?: EffectivePrivilegeLevelEnumApi
-    readonly effective_privilege_level?: EffectivePrivilegeLevelEnumApi
-    /**
-     * The effective access level the user has for this object
-     * @nullable
-     */
-    readonly user_access_level?: string | null
-    readonly access_control_version?: string
-    /** @nullable */
-    last_refresh?: string | null
-    /** @nullable */
-    readonly persisted_filters?: PatchedDashboardApiPersistedFilters
-    /** @nullable */
-    readonly persisted_variables?: PatchedDashboardApiPersistedVariables
-    readonly team_id?: number
-    /**
-     * List of quick filter IDs associated with this dashboard
-     * @nullable
-     */
-    quick_filter_ids?: string[] | null
-    /** @nullable */
-    readonly tiles?: readonly PatchedDashboardApiTilesItem[] | null
-    /** Template key to create the dashboard from a predefined template. */
-    use_template?: string
-    /**
-     * ID of an existing dashboard to duplicate.
-     * @nullable
-     */
-    use_dashboard?: number | null
-    /** When deleting, also delete insights that are only on this dashboard. */
-    delete_insights?: boolean
-    _create_in_folder?: string
+    tags?: string[]
+    restriction_level?: EffectivePrivilegeLevelEnumApi
+    /** Dashboard tiles to update. Widget tiles accept nested widget.config patches. */
+    tiles?: DashboardPatchTileOpenApiApi[]
 }
 
 export interface CopyDashboardTileRequestApi {
@@ -7563,223 +7802,6 @@ export interface ButtonTileApi {
     team: number
 }
 
-/**
- * * `last_seen` - last_seen
- * `first_seen` - first_seen
- * `occurrences` - occurrences
- * `users` - users
- * `sessions` - sessions
- */
-export type ErrorTrackingIssueOrderByEnumApi =
-    (typeof ErrorTrackingIssueOrderByEnumApi)[keyof typeof ErrorTrackingIssueOrderByEnumApi]
-
-export const ErrorTrackingIssueOrderByEnumApi = {
-    LastSeen: 'last_seen',
-    FirstSeen: 'first_seen',
-    Occurrences: 'occurrences',
-    Users: 'users',
-    Sessions: 'sessions',
-} as const
-
-/**
- * * `ASC` - ASC
- * `DESC` - DESC
- */
-export type OrderDirectionEnumApi = (typeof OrderDirectionEnumApi)[keyof typeof OrderDirectionEnumApi]
-
-export const OrderDirectionEnumApi = {
-    Asc: 'ASC',
-    Desc: 'DESC',
-} as const
-
-/**
- * * `archived` - archived
- * `active` - active
- * `resolved` - resolved
- * `pending_release` - pending_release
- * `suppressed` - suppressed
- * `all` - all
- */
-export type ErrorTrackingIssueStatusEnumApi =
-    (typeof ErrorTrackingIssueStatusEnumApi)[keyof typeof ErrorTrackingIssueStatusEnumApi]
-
-export const ErrorTrackingIssueStatusEnumApi = {
-    Archived: 'archived',
-    Active: 'active',
-    Resolved: 'resolved',
-    PendingRelease: 'pending_release',
-    Suppressed: 'suppressed',
-    All: 'all',
-} as const
-
-/**
- * * `user` - user
- * `role` - role
- */
-export type AssigneeTypeEnumApi = (typeof AssigneeTypeEnumApi)[keyof typeof AssigneeTypeEnumApi]
-
-export const AssigneeTypeEnumApi = {
-    User: 'user',
-    Role: 'role',
-} as const
-
-export interface ErrorTrackingAssigneeApi {
-    /** User ID or role UUID to filter by. */
-    id: string | number | null
-    /** Assignee target type: user or role.
-
-  * `user` - user
-  * `role` - role */
-    type: AssigneeTypeEnumApi
-}
-
-export interface WidgetFilterConfigEntryApi {
-    /** Filter UUID; must match the widgetFilters map key. */
-    filterId: string
-    /** Event property key (for example $environment). */
-    propertyName: string
-    /** Selected option id from the filter definition. */
-    optionId: string
-    /** Property filter operator (for example exact, is_not, icontains). */
-    operator: string
-    /** Filter value as a string, list of strings, or null. */
-    value?: unknown
-}
-
-/**
- * * `-14d` - -14d
- * `-1h` - -1h
- * `-24h` - -24h
- * `-30d` - -30d
- * `-3h` - -3h
- * `-7d` - -7d
- * `-90d` - -90d
- */
-export type DateFromEnumApi = (typeof DateFromEnumApi)[keyof typeof DateFromEnumApi]
-
-export const DateFromEnumApi = {
-    '14d': '-14d',
-    '1h': '-1h',
-    '24h': '-24h',
-    '30d': '-30d',
-    '3h': '-3h',
-    '7d': '-7d',
-    '90d': '-90d',
-} as const
-
-export interface WidgetDateRangeApi {
-    /** Relative lookback window (for example '-7d'). Omit to use the project default range.
-
-  * `-14d` - -14d
-  * `-1h` - -1h
-  * `-24h` - -24h
-  * `-30d` - -30d
-  * `-3h` - -3h
-  * `-7d` - -7d
-  * `-90d` - -90d */
-    date_from?: DateFromEnumApi | null
-}
-
-/**
- * Widget filter selections keyed by filter id. Each key must match the entry's filterId. Configure filters in the product UI first, then copy filter id, option id, and property name here.
- */
-export type ErrorTrackingListWidgetConfigApiWidgetFilters = { [key: string]: WidgetFilterConfigEntryApi }
-
-export interface ErrorTrackingListWidgetConfigApi {
-    /**
-     * Maximum number of issues to return (page size).
-     * @minimum 1
-     * @maximum 25
-     */
-    limit?: number
-    /** Issue ranking column.
-
-  * `first_seen` - first_seen
-  * `last_seen` - last_seen
-  * `occurrences` - occurrences
-  * `sessions` - sessions
-  * `users` - users */
-    orderBy?: ErrorTrackingIssueOrderByEnumApi
-    /** Sort direction for orderBy.
-
-  * `ASC` - ASC
-  * `DESC` - DESC */
-    orderDirection?: OrderDirectionEnumApi
-    /** Issue status filter.
-
-  * `archived` - archived
-  * `active` - active
-  * `resolved` - resolved
-  * `pending_release` - pending_release
-  * `suppressed` - suppressed
-  * `all` - all */
-    status?: ErrorTrackingIssueStatusEnumApi
-    /** Filter by assignee ({type: user|role, id}). Omit for any assignee. */
-    assignee?: ErrorTrackingAssigneeApi | null
-    /** Widget filter selections keyed by filter id. Each key must match the entry's filterId. Configure filters in the product UI first, then copy filter id, option id, and property name here. */
-    widgetFilters?: ErrorTrackingListWidgetConfigApiWidgetFilters
-    /** Relative date range for issues (date_from only on widgets). */
-    dateRange?: WidgetDateRangeApi | null
-    /** When omitted, follows the project default for filtering test accounts. */
-    filterTestAccounts?: boolean
-}
-
-/**
- * * `activity_score` - activity_score
- * `click_count` - click_count
- * `console_error_count` - console_error_count
- * `duration` - duration
- * `recording_duration` - recording_duration
- * `start_time` - start_time
- */
-export type SessionReplayListWidgetConfigOrderByEnumApi =
-    (typeof SessionReplayListWidgetConfigOrderByEnumApi)[keyof typeof SessionReplayListWidgetConfigOrderByEnumApi]
-
-export const SessionReplayListWidgetConfigOrderByEnumApi = {
-    ActivityScore: 'activity_score',
-    ClickCount: 'click_count',
-    ConsoleErrorCount: 'console_error_count',
-    Duration: 'duration',
-    RecordingDuration: 'recording_duration',
-    StartTime: 'start_time',
-} as const
-
-/**
- * Widget filter selections keyed by filter id. Each key must match the entry's filterId. Configure filters in the product UI first, then copy filter id, option id, and property name here.
- */
-export type SessionReplayListWidgetConfigApiWidgetFilters = { [key: string]: WidgetFilterConfigEntryApi }
-
-export interface SessionReplayListWidgetConfigApi {
-    /**
-     * Maximum number of recordings to return.
-     * @minimum 1
-     * @maximum 25
-     */
-    limit?: number
-    /** Recording ranking column.
-
-  * `activity_score` - activity_score
-  * `click_count` - click_count
-  * `console_error_count` - console_error_count
-  * `duration` - duration
-  * `recording_duration` - recording_duration
-  * `start_time` - start_time */
-    orderBy?: SessionReplayListWidgetConfigOrderByEnumApi
-    /** Sort direction for orderBy.
-
-  * `ASC` - ASC
-  * `DESC` - DESC */
-    orderDirection?: OrderDirectionEnumApi
-    /** Optional relative date range override. */
-    dateRange?: WidgetDateRangeApi | null
-    /** Widget filter selections keyed by filter id. Each key must match the entry's filterId. Configure filters in the product UI first, then copy filter id, option id, and property name here. */
-    widgetFilters?: SessionReplayListWidgetConfigApiWidgetFilters
-    /** When omitted, follows the project default for filtering test accounts. */
-    filterTestAccounts?: boolean
-}
-
-export type DashboardWidgetConfigApi = ErrorTrackingListWidgetConfigApi | SessionReplayListWidgetConfigApi
-
 export interface DashboardWidgetApi {
     readonly id: string
     readonly created_by: UserBasicApi
@@ -7980,7 +8002,7 @@ export interface ErrorTrackingListWidgetAddRequestOpenApiApi {
     /** Whether to show the description on the dashboard tile. */
     show_description?: boolean
     widget_type: ErrorTrackingListWidgetAddRequestOpenApiApiWidgetType
-    /** Configuration for the error tracking list widget. */
+    /** Configuration for the top issues widget. */
     config: ErrorTrackingListWidgetConfigApi
 }
 
@@ -8005,7 +8027,7 @@ export interface SessionReplayListWidgetAddRequestOpenApiApi {
     /** Whether to show the description on the dashboard tile. */
     show_description?: boolean
     widget_type: SessionReplayListWidgetAddRequestOpenApiApiWidgetType
-    /** Configuration for the session replay list widget. */
+    /** Configuration for the recent recordings widget. */
     config: SessionReplayListWidgetConfigApi
 }
 
@@ -8018,7 +8040,7 @@ export type AddDashboardWidgetRequestApi =
  */
 export interface AddDashboardWidgetsBatchRequestOpenApiApi {
     /**
-     * Widget tiles to add atomically. Supported widget_type values: error_tracking_list, session_replay_list. Use dashboard-widget-catalog-list for config_schema_hints per type. (1–10 per request).
+     * Widget tiles to add atomically. Supported widget_type values: error_tracking_list, session_replay_list. Use dashboard-widget-catalog-list for per-type config_schema documentation. (1–10 per request).
      * @minItems 1
      * @maxItems 10
      */
@@ -8074,25 +8096,47 @@ export interface BulkUpdateTagsResponseApi {
     skipped: BulkUpdateTagsErrorApi[]
 }
 
-export interface WidgetCatalogEntryApi {
-    /** Stable widget type identifier used in API requests. */
-    widget_type: string
-    /** Product area key for grouping related widget variants. */
+export type ErrorTrackingListWidgetCatalogEntryOpenApiApiWidgetType =
+    (typeof ErrorTrackingListWidgetCatalogEntryOpenApiApiWidgetType)[keyof typeof ErrorTrackingListWidgetCatalogEntryOpenApiApiWidgetType]
+
+export const ErrorTrackingListWidgetCatalogEntryOpenApiApiWidgetType = {
+    ErrorTrackingList: 'error_tracking_list',
+} as const
+
+export interface ErrorTrackingListWidgetCatalogEntryOpenApiApi {
+    widget_type: ErrorTrackingListWidgetCatalogEntryOpenApiApiWidgetType
     group_id: string
-    /** Human-readable product area label. */
     group_label: string
-    /** Widget variant label within the product area. */
     label: string
-    /** Short description of what the widget shows. */
     description: string
-    /** JSON schema hints for config fields (types, choices, bounds). Not a strict validator. */
-    config_schema_hints: unknown
-    /**
-     * Product access resource required to view or run this widget, if any.
-     * @nullable
-     */
+    /** OpenAPI config shape for this widget type (documentation; matches batch-add/PATCH schemas). */
+    readonly config_schema: ErrorTrackingListWidgetConfigApi
+    /** @nullable */
     required_product_access?: string | null
 }
+
+export type SessionReplayListWidgetCatalogEntryOpenApiApiWidgetType =
+    (typeof SessionReplayListWidgetCatalogEntryOpenApiApiWidgetType)[keyof typeof SessionReplayListWidgetCatalogEntryOpenApiApiWidgetType]
+
+export const SessionReplayListWidgetCatalogEntryOpenApiApiWidgetType = {
+    SessionReplayList: 'session_replay_list',
+} as const
+
+export interface SessionReplayListWidgetCatalogEntryOpenApiApi {
+    widget_type: SessionReplayListWidgetCatalogEntryOpenApiApiWidgetType
+    group_id: string
+    group_label: string
+    label: string
+    description: string
+    /** OpenAPI config shape for this widget type (documentation; matches batch-add/PATCH schemas). */
+    readonly config_schema: SessionReplayListWidgetConfigApi
+    /** @nullable */
+    required_product_access?: string | null
+}
+
+export type WidgetCatalogEntryApi =
+    | ErrorTrackingListWidgetCatalogEntryOpenApiApi
+    | SessionReplayListWidgetCatalogEntryOpenApiApi
 
 export interface WidgetCatalogResponseApi {
     /** Registered dashboard widget types available when dashboard-widgets is enabled. */
@@ -8133,20 +8177,18 @@ export interface PatchedDataColorThemeApi {
 /**
  * * `error_tracking_list` - error_tracking_list
  */
-export type ErrorTrackingListWidgetAddRequestOpenApiWidgetTypeEnumApi =
-    (typeof ErrorTrackingListWidgetAddRequestOpenApiWidgetTypeEnumApi)[keyof typeof ErrorTrackingListWidgetAddRequestOpenApiWidgetTypeEnumApi]
+export type WidgetType9b6EnumApi = (typeof WidgetType9b6EnumApi)[keyof typeof WidgetType9b6EnumApi]
 
-export const ErrorTrackingListWidgetAddRequestOpenApiWidgetTypeEnumApi = {
+export const WidgetType9b6EnumApi = {
     ErrorTrackingList: 'error_tracking_list',
 } as const
 
 /**
  * * `session_replay_list` - session_replay_list
  */
-export type SessionReplayListWidgetAddRequestOpenApiWidgetTypeEnumApi =
-    (typeof SessionReplayListWidgetAddRequestOpenApiWidgetTypeEnumApi)[keyof typeof SessionReplayListWidgetAddRequestOpenApiWidgetTypeEnumApi]
+export type WidgetType764EnumApi = (typeof WidgetType764EnumApi)[keyof typeof WidgetType764EnumApi]
 
-export const SessionReplayListWidgetAddRequestOpenApiWidgetTypeEnumApi = {
+export const WidgetType764EnumApi = {
     SessionReplayList: 'session_replay_list',
 } as const
 

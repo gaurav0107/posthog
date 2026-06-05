@@ -8,7 +8,7 @@ Tool config: `products/dashboards/mcp/tools.yaml` — regenerate MCP handlers af
 
 | Goal                                  | MCP tool                              | Notes                                                                                        |
 | ------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Discover widget types + config hints  | `dashboard-widget-catalog-list`       | Read-only catalog                                                                            |
+| Discover widget types + config schema | `dashboard-widget-catalog-list`       | Read-only catalog; per-type `config_schema` (typed OpenAPI defaults)                         |
 | Read dashboard tiles + widget config  | `dashboard-get`                       | Widget tiles have `widget.widget_type` and `widget.config`; no live data                     |
 | Add widget tile(s)                    | `dashboard-widgets-batch-add`         | Atomic batch via `POST .../widgets/batch/` (1–10 tiles; one tile = single-element `widgets`) |
 | Update widget tile(s)                 | `dashboard-update`                    | PATCH dashboard with `tiles[]`: each tile `id` + `widget.id` + fields to change              |
@@ -20,7 +20,7 @@ There is no dedicated single-tile create or per-tile `PATCH .../widgets/:tile_id
 
 ## Typical agent flow
 
-1. `dashboard-widget-catalog-list` — pick `widget_type`, build `config` from `config_schema_hints` (including shared `widgetFilters.entry` shape for property filters)
+1. `dashboard-widget-catalog-list` — pick `widget_type`, build `config` from `config_schema` (same shape as batch-add / PATCH OpenAPI; includes `widgetFilters` when supported)
 2. `dashboard-widgets-batch-add` — add one or more tiles (up to 10 per request)
 3. `dashboard-get` — confirm tile ID(s), widget row `id`, and layout
 4. `dashboard-widgets-run` — fetch live widget data for `tile_ids` (private dashboards only — public/shared views do not call `run_widgets`)
