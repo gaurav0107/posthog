@@ -516,9 +516,8 @@ export type AssistantTool =
     | 'marketing_suggest_utm_mappings'
     | 'summarize_replay_vision_summaries'
     | 'upsert_account'
-    | 'create_account_notebook'
-    | 'filter_accounts'
-    | 'configure_account_columns'
+    | 'upsert_account_notebook'
+    | 'open_account'
 
 export enum AgentMode {
     ProductAnalytics = 'product_analytics',
