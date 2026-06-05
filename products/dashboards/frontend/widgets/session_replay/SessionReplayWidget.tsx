@@ -12,10 +12,15 @@ import { sessionRecordingEventUsageLogic } from 'scenes/session-recordings/sessi
 import type { RecordingsQuery } from '~/queries/schema/schema-general'
 import type { SessionRecordingType } from '~/types'
 
-import { WidgetCardBodyMessage, WidgetCardContent, WidgetContentFooter } from '../../components/WidgetCard'
+import {
+    WidgetCardBodyMessage,
+    WidgetCardContent,
+    WidgetCardContentScroll,
+    WidgetContentFooter,
+    WidgetListCount,
+} from '../../components/WidgetCard'
 import { WIDGET_LIST_COUNT_RECORDINGS } from '../constants'
 import type { DashboardWidgetComponentProps } from '../registry'
-import { WidgetListCount } from '../WidgetListCount'
 import { parseSessionReplayWidgetConfig } from './sessionReplayWidgetConfigValidation'
 
 type SessionReplayWidgetResult = {
@@ -23,7 +28,6 @@ type SessionReplayWidgetResult = {
     hasMore?: boolean
     limit?: number
     totalCount?: number
-    /** Lower-bound total when the count query hit MAX_WIDGET_RESULT_LIMIT — footer shows "N+". */
     totalCountCapped?: boolean
 }
 
@@ -58,11 +62,13 @@ export function SessionReplayWidget({ result, loading, config }: DashboardWidget
     if (loading) {
         return (
             <WidgetCardContent>
-                {Array.from({ length: 4 }, (_, index) => (
-                    <div key={index} className="border-b">
-                        <SessionRecordingPreviewSkeleton />
-                    </div>
-                ))}
+                <WidgetCardContentScroll>
+                    {Array.from({ length: 4 }, (_, index) => (
+                        <div key={index} className="border-b">
+                            <SessionRecordingPreviewSkeleton />
+                        </div>
+                    ))}
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
@@ -70,34 +76,38 @@ export function SessionReplayWidget({ result, loading, config }: DashboardWidget
     if (recordings.length === 0) {
         return (
             <WidgetCardContent>
-                <WidgetCardBodyMessage>
-                    <div
-                        className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
-                        data-attr="session-replay-widget-empty-state"
-                    >
-                        <FilmCameraHog className="size-20 shrink-0" />
-                        <p className="m-0 text-base font-semibold text-primary">No recordings yet</p>
-                        <p className="m-0 text-sm text-muted">
-                            No session recordings matched your filters for this date range.
-                        </p>
-                    </div>
-                </WidgetCardBodyMessage>
+                <WidgetCardContentScroll>
+                    <WidgetCardBodyMessage>
+                        <div
+                            className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
+                            data-attr="session-replay-widget-empty-state"
+                        >
+                            <FilmCameraHog className="size-20 shrink-0" />
+                            <p className="m-0 text-base font-semibold text-primary">No recordings yet</p>
+                            <p className="m-0 text-sm text-muted">
+                                No session recordings matched your filters for this date range.
+                            </p>
+                        </div>
+                    </WidgetCardBodyMessage>
+                </WidgetCardContentScroll>
             </WidgetCardContent>
         )
     }
 
     return (
         <WidgetCardContent>
-            <div className="flex flex-col">
-                {recordings.map((recording) => (
-                    <SessionReplayWidgetRecordingRow key={recording.id} recording={recording} order={order} />
-                ))}
-            </div>
+            <WidgetCardContentScroll>
+                <div className="flex flex-col">
+                    {recordings.map((recording) => (
+                        <SessionReplayWidgetRecordingRow key={recording.id} recording={recording} order={order} />
+                    ))}
+                </div>
+            </WidgetCardContentScroll>
             <WidgetContentFooter>
                 <WidgetListCount
                     shown={recordings.length}
                     totalCount={payload?.totalCount}
-                    totalCountCapped={payload?.totalCountCapped}
+                    totalCountIsLowerBound={payload?.totalCountCapped}
                     noun={WIDGET_LIST_COUNT_RECORDINGS}
                     hasMore={payload?.hasMore}
                     dataAttr="session-replay-widget-count"
