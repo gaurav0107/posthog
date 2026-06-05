@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { McpThemeDecorator } from '@posthog/mcp-ui/storybook/decorator'
 import type { ChartTheme } from '@posthog/quill-charts'
 
+import { TrendsBarValueChartView } from '../../frontend/insights/trends/TrendsBarValueChart/TrendsBarValueChartView'
 import type { TrendsResultLike } from '../../frontend/insights/trends/TrendsLineChart/trendsChartTransforms'
 import { TrendsLineChartView } from '../../frontend/insights/trends/TrendsLineChart/TrendsLineChartView'
 
@@ -19,7 +20,8 @@ const CHART_THEME: ChartTheme = {
     tooltipColor: '#111827',
 }
 
-const getColor = (_r: TrendsResultLike, i: number): string => CHART_COLORS[i % CHART_COLORS.length]!
+const lineColor = (_r: TrendsResultLike, i: number): string => CHART_COLORS[i % CHART_COLORS.length]!
+const barColor = (i: number): string => CHART_COLORS[i % CHART_COLORS.length]!
 
 const DAYS = ['2025-05-26', '2025-05-27', '2025-05-28', '2025-05-29', '2025-05-30', '2025-05-31', '2025-06-01']
 
@@ -43,7 +45,7 @@ export const SingleSeries: Story = {
                 results={[{ id: 1, label: 'Pageviews', data: [420, 380, 510, 490, 630, 580, 720], days: DAYS }]}
                 labels={DAYS}
                 theme={CHART_THEME}
-                getColor={getColor}
+                getColor={lineColor}
             />
         </div>
     ),
@@ -61,7 +63,7 @@ export const MultiSeries: Story = {
                 ]}
                 labels={DAYS}
                 theme={CHART_THEME}
-                getColor={getColor}
+                getColor={lineColor}
             />
         </div>
     ),
@@ -78,10 +80,49 @@ export const AreaChart: Story = {
                 ]}
                 labels={DAYS}
                 theme={CHART_THEME}
-                getColor={getColor}
+                getColor={lineColor}
                 displayOptions={{ isArea: true }}
             />
         </div>
     ),
     name: 'Area chart',
+}
+
+export const BarValueFewSeries: Story = {
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 300 }}>
+            <TrendsBarValueChartView
+                items={[
+                    { label: 'Chrome', value: 8421 },
+                    { label: 'Firefox', value: 3204 },
+                    { label: 'Safari', value: 2817 },
+                ]}
+                theme={CHART_THEME}
+                getColor={barColor}
+            />
+        </div>
+    ),
+    name: 'Bar value — few series',
+}
+
+export const BarValueManyBreakdowns: Story = {
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: 400 }}>
+            <TrendsBarValueChartView
+                items={[
+                    { label: 'United States', value: 14320 },
+                    { label: 'United Kingdom', value: 6210 },
+                    { label: 'Germany', value: 4890 },
+                    { label: 'France', value: 3720 },
+                    { label: 'Canada', value: 2940 },
+                    { label: 'Australia', value: 2310 },
+                    { label: 'Netherlands', value: 1870 },
+                    { label: 'India', value: 1640 },
+                ]}
+                theme={CHART_THEME}
+                getColor={barColor}
+            />
+        </div>
+    ),
+    name: 'Bar value — many breakdowns',
 }
