@@ -1,3 +1,5 @@
+import '../styles.css'
+
 import React from 'react'
 
 import { useChartLayout } from '../core/chart-context'
@@ -22,11 +24,10 @@ interface TooltipSurfaceProps {
 }
 
 /**
- * Shared surface for the built-in chart tooltips. Mirrors quill's tooltip
- * (`.quill-tooltip__content`): an inverse panel at `radius-sm`, compact padding,
- * `text-xs`. Colors stay theme-driven so non-quill hosts can still restyle it.
- * The shadow is the one intentional deviation from the primitive — chart
- * tooltips float over dense data and need the extra separation.
+ * Shared surface for the built-in chart tooltips. Styled by `styles.css`
+ * (`.quill-chart-tooltip`) — shipped as real CSS so the floating panel renders
+ * correctly regardless of the consumer's Tailwind setup — mirroring quill's
+ * tooltip dimensions. Colors stay theme-driven so non-quill hosts can restyle.
  */
 export function TooltipSurface({
     children,
@@ -36,7 +37,7 @@ export function TooltipSurface({
     const { theme } = useChartLayout()
     return (
         <div
-            className={joinClasses('rounded-sm px-3 py-1.5 text-xs shadow-md', className)}
+            className={joinClasses('quill-chart-tooltip', className)}
             data-attr={dataAttr}
             // eslint-disable-next-line react/forbid-dom-props
             style={{
@@ -53,7 +54,7 @@ export function TooltipSurface({
 export function TooltipSwatch({ color }: { color: string }): React.ReactElement {
     return (
         <span
-            className="inline-block size-2 rounded-full"
+            className="quill-chart-tooltip__swatch"
             // eslint-disable-next-line react/forbid-dom-props
             style={{ backgroundColor: color }}
         />

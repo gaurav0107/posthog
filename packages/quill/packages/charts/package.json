@@ -15,6 +15,7 @@
     "types": "./src/index.ts",
     "exports": {
         ".": "./src/index.ts",
+        "./styles.css": "./src/styles.css",
         "./testing": "./src/testing/index.ts",
         "./story-helpers": "./src/story-helpers.tsx",
         "./package.json": "./package.json"

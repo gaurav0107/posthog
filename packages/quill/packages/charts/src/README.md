@@ -13,6 +13,19 @@ const THEME: ChartTheme = { colors: ['#1f77b4'], backgroundColor: '#ffffff' }
 ;<LineChart series={SERIES} labels={LABELS} theme={THEME} />
 ```
 
+## Setup
+
+Two things the host is responsible for:
+
+1. **Tooltip styles** — `import '@posthog/quill-charts/styles.css'` once at the app
+   root. This ships as real CSS so the floating tooltip renders correctly even if
+   your Tailwind build doesn't scan this package. (The rest of the library uses
+   Tailwind utility classes — if you want those generated too, add this package to
+   your Tailwind `@source`/content globs.)
+2. **Tokens (optional but recommended)** — load `@posthog/quill-tokens/color-system.css`
+   so `useChartTheme()` resolves the real quill palette and chrome. Without it you
+   get a sensible built-in fallback palette (see below), not the brand colors.
+
 ## Theme
 
 Charts are **headless about color** — every chart takes a `ChartTheme` (`colors`
