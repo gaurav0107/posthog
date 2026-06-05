@@ -15,8 +15,8 @@ import { ErrorTrackingIngestionPrompt } from 'products/error_tracking/frontend/c
 
 import { WidgetCardBodyMessage, WidgetCardContent } from '../../components/WidgetCard'
 import { WidgetCardProductIntroduction } from '../../components/WidgetCardProductIntroduction/WidgetCardProductIntroduction'
-import { formatWidgetListCountFooter } from '../constants'
 import type { DashboardWidgetComponentProps } from '../registry'
+import { WidgetListCountFooter } from '../WidgetListCountFooter'
 import { parseErrorTrackingWidgetConfig } from './errorTrackingWidgetConfigValidation'
 import { errorTrackingWidgetLogic } from './errorTrackingWidgetLogic'
 import { canConfigureErrorTrackingWidgetIssues } from './utils'
@@ -119,21 +119,18 @@ function ErrorTrackingWidgetBody({
         )
     }
 
-    const footer =
-        rows.length > 0 ? (
-            <p className="text-xs text-muted m-0 text-center" data-attr="error-tracking-widget-count">
-                {formatWidgetListCountFooter(
-                    rows.length,
-                    payload?.totalCount,
-                    payload?.totalCountCapped,
-                    undefined,
-                    payload?.hasMore
-                )}
-            </p>
-        ) : undefined
-
     return (
-        <WidgetCardContent footer={footer}>
+        <WidgetCardContent
+            footer={
+                <WidgetListCountFooter
+                    shown={rows.length}
+                    totalCount={payload?.totalCount}
+                    totalCountCapped={payload?.totalCountCapped}
+                    hasMore={payload?.hasMore}
+                    dataAttr="error-tracking-widget-count"
+                />
+            }
+        >
             <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
         </WidgetCardContent>
     )
