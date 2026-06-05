@@ -1,18 +1,71 @@
-import { useValues } from 'kea'
+import { useActions, useValues } from 'kea'
 import { Field } from 'kea-forms'
 
-import { LemonInput, LemonSegmentedButton, LemonSwitch, LemonTextArea } from '@posthog/lemon-ui'
+import { IconAI } from '@posthog/icons'
+import { LemonButton, LemonInput, LemonSegmentedButton, LemonSwitch, LemonTextArea } from '@posthog/lemon-ui'
 
 import { LemonInputSelect } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
+import { useMaxTool } from 'scenes/max/useMaxTool'
+
+import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 
 import { replayScannerLogic } from '../replayScannerLogic'
-import { SummarizerScannerConfig } from '../types'
+import { SummarizerScannerConfig, scannerTypeLabel } from '../types'
 
 const SUMMARIZER_LENGTH_OPTIONS: { value: SummarizerScannerConfig['length']; label: string }[] = [
     { value: 'short', label: 'Short (1-2 sentences)' },
     { value: 'medium', label: 'Medium (1 paragraph)' },
     { value: 'long', label: 'Long (3-5 paragraphs)' },
 ]
+
+/** Prompt field with a Max entry point that drafts the prompt and fills it back into the form. */
+function ScannerPromptField({
+    scannerId,
+    tabId,
+    placeholder,
+}: {
+    scannerId: string
+    tabId: string
+    placeholder: string
+}): JSX.Element {
+    const logic = replayScannerLogic({ id: scannerId, tabId })
+    const { scanner } = useValues(logic)
+    const { setScannerValue } = useActions(logic)
+
+    const { openMax } = useMaxTool({
+        identifier: 'draft_replay_vision_scanner_prompt',
+        active: !!scanner,
+        context: {
+            scanner_type: scanner?.scanner_type,
+            current_prompt: scanner?.scanner_config?.prompt || '',
+        },
+        contextDescription: scanner
+            ? { text: `${scannerTypeLabel(scanner.scanner_type)} scanner`, icon: iconForType('session_replay') }
+            : undefined,
+        initialMaxPrompt: 'Help me write the prompt for this scanner',
+        callback: (toolOutput: { prompt?: string; error?: string }) => {
+            if (!toolOutput?.error && toolOutput?.prompt) {
+                setScannerValue(['scanner_config', 'prompt'], toolOutput.prompt)
+            }
+        },
+    })
+
+    return (
+        <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium">Prompt</label>
+                {openMax && (
+                    <LemonButton size="xsmall" type="secondary" icon={<IconAI />} onClick={() => openMax()}>
+                        Write with PostHog AI
+                    </LemonButton>
+                )}
+            </div>
+            <Field name="scanner_config.prompt">
+                <LemonTextArea placeholder={placeholder} minRows={6} />
+            </Field>
+        </div>
+    )
+}
 
 export function ScannerTypeConfigEditor({ scannerId, tabId }: { scannerId: string; tabId: string }): JSX.Element {
     const { scanner } = useValues(replayScannerLogic({ id: scannerId, tabId }))
@@ -24,12 +77,11 @@ export function ScannerTypeConfigEditor({ scannerId, tabId }: { scannerId: strin
     if (scanner.scanner_type === 'summarizer') {
         return (
             <div className="space-y-4">
-                <Field name="scanner_config.prompt" label="Prompt">
-                    <LemonTextArea
-                        placeholder="Summarize what the user did, focusing on their goal and any obstacles they hit."
-                        minRows={6}
-                    />
-                </Field>
+                <ScannerPromptField
+                    scannerId={scannerId}
+                    tabId={tabId}
+                    placeholder="Summarize what the user did, focusing on their goal and any obstacles they hit."
+                />
                 <Field name="scanner_config.length" label="Summary length">
                     <LemonSegmentedButton options={SUMMARIZER_LENGTH_OPTIONS} />
                 </Field>
@@ -40,12 +92,11 @@ export function ScannerTypeConfigEditor({ scannerId, tabId }: { scannerId: strin
     if (scanner.scanner_type === 'monitor') {
         return (
             <div className="space-y-4">
-                <Field name="scanner_config.prompt" label="Prompt">
-                    <LemonTextArea
-                        placeholder="Did the user encounter a payment failure? Answer yes or no with a one-sentence reason."
-                        minRows={6}
-                    />
-                </Field>
+                <ScannerPromptField
+                    scannerId={scannerId}
+                    tabId={tabId}
+                    placeholder="Did the user encounter a payment failure? Answer yes or no with a one-sentence reason."
+                />
                 <Field name="scanner_config.allow_inconclusive">
                     {({ value, onChange }) => (
                         <div className="flex items-center gap-2">
@@ -67,9 +118,11 @@ export function ScannerTypeConfigEditor({ scannerId, tabId }: { scannerId: strin
     if (scanner.scanner_type === 'classifier') {
         return (
             <div className="space-y-4">
-                <Field name="scanner_config.prompt" label="Prompt">
-                    <LemonTextArea placeholder="Categorize this session by its primary user intent." minRows={6} />
-                </Field>
+                <ScannerPromptField
+                    scannerId={scannerId}
+                    tabId={tabId}
+                    placeholder="Categorize this session by its primary user intent."
+                />
                 <Field name="scanner_config.tags" label="Tag vocabulary">
                     {({ value, onChange }) => (
                         <LemonInputSelect
@@ -115,12 +168,11 @@ export function ScannerTypeConfigEditor({ scannerId, tabId }: { scannerId: strin
     if (scanner.scanner_type === 'scorer') {
         return (
             <div className="space-y-4">
-                <Field name="scanner_config.prompt" label="Prompt">
-                    <LemonTextArea
-                        placeholder="Rate how frustrated the user appeared during this session."
-                        minRows={6}
-                    />
-                </Field>
+                <ScannerPromptField
+                    scannerId={scannerId}
+                    tabId={tabId}
+                    placeholder="Rate how frustrated the user appeared during this session."
+                />
                 <Field name="scanner_config.scale">
                     {({ value, onChange, error }) => {
                         const scale = (value as { min: number; max: number; label?: string }) ?? { min: 0, max: 10 }
