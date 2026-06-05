@@ -51,6 +51,7 @@ class AgentMode(StrEnum):
     LLM_ANALYTICS = "llm_analytics"
     SANDBOX = "sandbox"
     USER_INTERVIEW = "user_interview"
+    CUSTOMER_ANALYTICS = "customer_analytics"
 
 
 class AggregationAxisFormat(StrEnum):
@@ -808,6 +809,10 @@ class AssistantTool(StrEnum):
     MARKETING_SUGGEST_CONVERSION_GOALS = "marketing_suggest_conversion_goals"
     MARKETING_SUGGEST_UTM_MAPPINGS = "marketing_suggest_utm_mappings"
     SUMMARIZE_REPLAY_VISION_SUMMARIES = "summarize_replay_vision_summaries"
+    UPSERT_ACCOUNT = "upsert_account"
+    CREATE_ACCOUNT_NOTEBOOK = "create_account_notebook"
+    FILTER_ACCOUNTS = "filter_accounts"
+    CONFIGURE_ACCOUNT_COLUMNS = "configure_account_columns"
 
 
 class AssistantToolCall(BaseModel):

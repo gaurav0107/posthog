@@ -515,6 +515,10 @@ export type AssistantTool =
     | 'marketing_suggest_conversion_goals'
     | 'marketing_suggest_utm_mappings'
     | 'summarize_replay_vision_summaries'
+    | 'upsert_account'
+    | 'create_account_notebook'
+    | 'filter_accounts'
+    | 'configure_account_columns'
 
 export enum AgentMode {
     ProductAnalytics = 'product_analytics',
@@ -529,6 +533,7 @@ export enum AgentMode {
     AIObservability = 'llm_analytics',
     Sandbox = 'sandbox',
     UserInterview = 'user_interview',
+    CustomerAnalytics = 'customer_analytics',
 }
 
 export enum SlashCommandName {
