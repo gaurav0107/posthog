@@ -3,7 +3,6 @@ import { z } from 'zod'
 import { ApiError } from 'lib/api-error'
 
 import {
-    normalizeWidgetConfigKeys,
     sessionReplayWidgetConfigSchema,
     sessionReplayWidgetFormSchema,
     type SessionReplayWidgetConfig,
@@ -23,7 +22,7 @@ export type SessionReplayWidgetFormInput = {
 }
 
 export function parseSessionReplayWidgetConfig(config: Record<string, unknown>): SessionReplayWidgetConfig {
-    return parseWidgetConfig(sessionReplayWidgetConfigSchema, normalizeWidgetConfigKeys(config))
+    return parseWidgetConfig(sessionReplayWidgetConfigSchema, config)
 }
 
 export function patchSessionReplayWidgetFilterFields(
