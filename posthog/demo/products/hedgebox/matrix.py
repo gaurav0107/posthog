@@ -50,12 +50,15 @@ from posthog.demo.matrix.matrix import Cluster, Matrix
 from posthog.demo.matrix.models import SimEvent
 from posthog.demo.matrix.randomization import Industry
 from posthog.exceptions_capture import capture_exception
-from posthog.models import Cohort
+from posthog.models import Cohort, Group
 from posthog.models.event.util import create_event
 from posthog.models.oauth import OAuthApplication
+from posthog.models.scoping import team_scope
 from posthog.storage import object_storage
 
 from products.actions.backend.models.action import Action
+from products.customer_analytics.backend.models.account import Account, AccountAssignment, AccountProperties
+from products.customer_analytics.backend.models.team_customer_analytics_config import TeamCustomerAnalyticsConfig
 from products.dashboards.backend.models.dashboard import Dashboard
 from products.dashboards.backend.models.dashboard_tile import DashboardTile
 from products.data_tools.backend.models.join import DataWarehouseJoin
@@ -1791,6 +1794,54 @@ class HedgeboxMatrix(Matrix):
                 )
             except (IntegrityError, ValidationError):
                 pass
+
+        self._set_up_customer_analytics_accounts(team, user)
+
+    def _set_up_customer_analytics_accounts(self, team: "Team", user: "User") -> None:
+        # The "account" group type (index 0) is the customer-analytics account group, so the
+        # account org page surfaces that group's usage. An Account's external_id is its group key.
+        TeamCustomerAnalyticsConfig.objects.update_or_create(team=team, defaults={"account_group_type_index": 0})
+
+        # Read the persisted groups rather than the in-memory simulation state, which is empty on
+        # the pre-save path (cloud demo signups copy data from the master team without re-simulating).
+        account_groups = Group.objects.filter(  # nosemgrep: no-direct-persons-db-orm
+            team_id=team.pk, group_type_index=0
+        ).values_list("group_key", "group_properties")
+
+        # Company clusters (those with an industry) are realistic B2B accounts with member users.
+        # Personal social circles are skipped. Largest teams first for a deterministic, useful order.
+        company_groups = sorted(
+            (
+                (group_key, props)
+                for group_key, props in account_groups
+                if props.get("industry") and (props.get("team_size") or 0) >= 1 and props.get("name")
+            ),
+            key=lambda item: (-(item[1].get("team_size") or 0), item[1]["name"]),
+        )
+        if not company_groups:
+            return
+
+        owner = AccountAssignment(id=user.id, email=user.email)
+        with team_scope(team.pk):
+            existing_external_ids = set(
+                Account.objects.filter(external_id__in=[key for key, _ in company_groups]).values_list(
+                    "external_id", flat=True
+                )
+            )
+            for index, (group_key, props) in enumerate(company_groups):
+                if group_key in existing_external_ids:
+                    continue
+                Account.objects.create(
+                    team=team,
+                    name=props["name"],
+                    external_id=group_key,
+                    created_by=user,
+                    properties=AccountProperties(
+                        account_owner=owner,
+                        csm=owner if index % 2 == 0 else None,
+                        stripe_customer_id=f"cus_{group_key[:14]}",
+                    ),
+                )
 
     def _set_up_error_tracking_demo_data(self, team: "Team") -> None:
         issue_specs: list[ErrorTrackingDemoIssueSpec] = [
