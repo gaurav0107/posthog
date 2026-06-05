@@ -21,8 +21,15 @@ import {
     type ResolvedDashboardWidgetCatalogEntry,
 } from '../../widget_types/catalog'
 import { useWidgetAvailability } from '../../widget_types/widgetAvailability'
-import { userHasDashboardWidgetProductAccess } from '../../widgetProductAccess'
+import {
+    userCanMutateErrorTrackingIssuesOnDashboard,
+    userHasDashboardWidgetProductAccess,
+} from '../../widgetProductAccess'
 import { DASHBOARD_WIDGET_TILE_FILTERS_READONLY_REASON } from '../../widgets/constants'
+import type {
+    WidgetIssueMetadataContext,
+    WidgetIssueMetadataDelta,
+} from '../../widgets/error_tracking/applyWidgetIssueMetadataChange'
 import {
     getDashboardWidgetDefinition,
     type DashboardWidgetComponentProps,
@@ -37,11 +44,19 @@ type DashboardWidgetItemProps = {
     tile: DashboardTile<QueryBasedInsightModel>
     placement: DashboardPlacement
     dashboardId?: number | null
+    canEditDashboard?: boolean
     result: unknown
     loading: boolean
     error?: string | null
     lastFetchedAt?: number
     onRefresh: () => void
+    onRefreshWidgetData?: (tileId: number) => void
+    onApplyWidgetIssueMetadataChange?: (
+        tileId: number,
+        issueId: string,
+        delta: WidgetIssueMetadataDelta,
+        context: WidgetIssueMetadataContext
+    ) => void
     onUpdateWidgetTile?: (patch: {
         config?: Record<string, unknown>
         name?: string
@@ -115,10 +130,13 @@ function DashboardWidgetItemContent({
     error,
     lastFetchedAt,
     onRefresh,
+    onRefreshWidgetData,
+    onApplyWidgetIssueMetadataChange,
     onUpdateWidgetTile,
     toggleShowDescription,
     onDragHandleMouseDown,
     showEditingControls,
+    canEditDashboard,
     onDuplicate,
     onRemove,
     onMoveToDashboard,
@@ -142,7 +160,7 @@ function DashboardWidgetItemContent({
             ? headerCatalogEntry.titleHref
             : undefined
 
-    const canUpdateWidgetTileConfig = !!onUpdateWidgetTile
+    const canUpdateWidgetTileConfig = !!onUpdateWidgetTile && !!canEditDashboard
 
     const componentProps: DashboardWidgetComponentProps = {
         tileId: tile.id,
@@ -151,6 +169,13 @@ function DashboardWidgetItemContent({
         loading,
         error,
         onRefresh,
+        onRefreshData: onRefreshWidgetData ? () => onRefreshWidgetData(tile.id) : undefined,
+        onApplyIssueMetadataChange: onApplyWidgetIssueMetadataChange
+            ? (issueId, delta, context) => {
+                  onApplyWidgetIssueMetadataChange(tile.id, issueId, delta, context)
+              }
+            : undefined,
+        canMutateErrorTrackingIssues: userCanMutateErrorTrackingIssuesOnDashboard(!!canEditDashboard),
         onUpdateConfig: canUpdateWidgetTileConfig
             ? async (config) => {
                   await onUpdateWidgetTile({ config })
@@ -312,11 +337,14 @@ export const DashboardWidgetItem = React.forwardRef<HTMLDivElement, DashboardWid
             tile,
             placement,
             dashboardId,
+            canEditDashboard,
             result,
             loading,
             error,
             lastFetchedAt,
             onRefresh,
+            onRefreshWidgetData,
+            onApplyWidgetIssueMetadataChange,
             onUpdateWidgetTile,
             toggleShowDescription,
             showResizeHandles,
@@ -385,7 +413,10 @@ export const DashboardWidgetItem = React.forwardRef<HTMLDivElement, DashboardWid
                     error={error}
                     lastFetchedAt={lastFetchedAt}
                     onRefresh={onRefresh}
+                    onRefreshWidgetData={onRefreshWidgetData}
+                    onApplyWidgetIssueMetadataChange={onApplyWidgetIssueMetadataChange}
                     onUpdateWidgetTile={onUpdateWidgetTile}
+                    canEditDashboard={canEditDashboard}
                     toggleShowDescription={toggleShowDescription}
                     onDragHandleMouseDown={onDragHandleMouseDown}
                     showEditingControls={showEditingControls}

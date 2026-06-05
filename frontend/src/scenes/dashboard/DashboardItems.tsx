@@ -66,6 +66,7 @@ export function DashboardItems(): JSX.Element {
         refreshDashboardItem,
         refreshDashboardWidgets,
         scheduleRefreshDashboardWidgets,
+        applyWidgetIssueMetadataChange,
         moveToDashboard,
         copyToDashboard,
         setTileOverride,
@@ -503,6 +504,14 @@ export function DashboardItems(): JSX.Element {
                                             refreshDashboardWidgets({ tileIds: [tile.id], forceRefresh: true })
                                         }
                                         onRefreshWidgetData={scheduleRefreshDashboardWidgets}
+                                        onApplyWidgetIssueMetadataChange={(tileId, issueId, delta, context) => {
+                                            applyWidgetIssueMetadataChange({
+                                                tileId,
+                                                issueId,
+                                                delta,
+                                                context,
+                                            })
+                                        }}
                                         onUpdateWidgetTile={async (patch) => {
                                             await updateWidgetTile({ tile, ...patch })
                                         }}

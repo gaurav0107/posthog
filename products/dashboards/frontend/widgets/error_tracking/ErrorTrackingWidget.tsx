@@ -13,9 +13,13 @@ import { ErrorTrackingIssueListSkeleton } from 'products/error_tracking/frontend
 import { exceptionIngestionLogic } from 'products/error_tracking/frontend/components/SetupPrompt/exceptionIngestionLogic'
 import { ErrorTrackingIngestionPrompt } from 'products/error_tracking/frontend/components/SetupPrompt/SetupPrompt'
 
-import { WidgetCardBodyMessage, WidgetCardContent } from '../../components/WidgetCard'
+import {
+    WidgetCardBodyMessage,
+    WidgetCardContent,
+    WidgetContentFooter,
+    WidgetListCount,
+} from '../../components/WidgetCard'
 import { WidgetCardProductIntroduction } from '../../components/WidgetCardProductIntroduction/WidgetCardProductIntroduction'
-import { formatWidgetListCountFooter } from '../constants'
 import type { DashboardWidgetComponentProps } from '../registry'
 import { parseErrorTrackingWidgetConfig } from './errorTrackingWidgetConfigValidation'
 import { errorTrackingWidgetLogic } from './errorTrackingWidgetLogic'
@@ -30,10 +34,12 @@ type ErrorTrackingWidgetResult = {
 }
 
 export function ErrorTrackingWidget({
+    tileId,
     result,
     loading,
     config,
     onRefreshData,
+    onApplyIssueMetadataChange,
     canMutateErrorTrackingIssues = false,
 }: DashboardWidgetComponentProps): JSX.Element {
     if (loading) {
@@ -46,7 +52,22 @@ export function ErrorTrackingWidget({
 
     return (
         <ErrorTrackingWidgetSetupGate>
-            <BindLogic logic={errorTrackingWidgetLogic} props={{ onRefreshData }}>
+            <BindLogic
+                logic={errorTrackingWidgetLogic}
+                props={{
+                    tileId,
+                    onApplyIssueMetadataChange: onApplyIssueMetadataChange
+                        ? (issueId, delta) => {
+                              const parsed = parseErrorTrackingWidgetConfig(config)
+                              onApplyIssueMetadataChange(issueId, delta, {
+                                  statusFilter: parsed.status ?? 'active',
+                                  assigneeFilter: parsed.assignee ?? null,
+                              })
+                          }
+                        : undefined,
+                    onRefreshData,
+                }}
+            >
                 <ErrorTrackingWidgetBody
                     result={result}
                     config={config}
@@ -119,22 +140,20 @@ function ErrorTrackingWidgetBody({
         )
     }
 
-    const footer =
-        rows.length > 0 ? (
-            <p className="text-xs text-muted m-0 text-center" data-attr="error-tracking-widget-count">
-                {formatWidgetListCountFooter(
-                    rows.length,
-                    payload?.totalCount,
-                    payload?.totalCountCapped,
-                    undefined,
-                    payload?.hasMore
-                )}
-            </p>
-        ) : undefined
-
     return (
-        <WidgetCardContent footer={footer}>
-            <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
-        </WidgetCardContent>
+        <>
+            <WidgetCardContent>
+                <ErrorTrackingIssueList issues={rows} orderBy={orderBy} canMutateIssues={canMutateIssues} />
+            </WidgetCardContent>
+            <WidgetContentFooter>
+                <WidgetListCount
+                    shown={rows.length}
+                    totalCount={payload?.totalCount}
+                    totalCountIsLowerBound={payload?.totalCountCapped}
+                    hasMore={payload?.hasMore}
+                    dataAttr="error-tracking-widget-count"
+                />
+            </WidgetContentFooter>
+        </>
     )
 }

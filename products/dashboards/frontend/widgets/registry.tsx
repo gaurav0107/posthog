@@ -10,6 +10,10 @@ export type DashboardWidgetTileFiltersProps = {
     onUpdateConfig?: (config: Record<string, unknown>) => void | Promise<void>
     disabledReason?: string | null
 }
+import type {
+    WidgetIssueMetadataContext,
+    WidgetIssueMetadataDelta,
+} from './error_tracking/applyWidgetIssueMetadataChange'
 import { EditErrorTrackingWidgetModal } from './error_tracking/EditErrorTrackingWidgetModal'
 import { ErrorTrackingWidget } from './error_tracking/ErrorTrackingWidget'
 import { parseErrorTrackingWidgetConfigApiError } from './error_tracking/errorTrackingWidgetConfigValidation'
@@ -84,8 +88,14 @@ export type DashboardWidgetComponentProps = {
     loading: boolean
     error?: string | null
     onRefresh?: () => void
-    /** Debounced run_widgets refresh after tile data changes (filters, issue metadata). */
+    /** Debounced run_widgets refresh after tile data changes (filters). */
     onRefreshData?: () => void
+    /** Error tracking list only — optimistic row patch after status/assignee edits. */
+    onApplyIssueMetadataChange?: (
+        issueId: string,
+        delta: WidgetIssueMetadataDelta,
+        context: WidgetIssueMetadataContext
+    ) => void
     /** Error tracking list only — status/assignee controls when false stay read-only. */
     canMutateErrorTrackingIssues?: boolean
     onUpdateConfig?: (config: Record<string, unknown>) => void | Promise<void>
